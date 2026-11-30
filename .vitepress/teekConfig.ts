@@ -4,9 +4,17 @@ import { defineTeekConfig } from "vitepress-theme-teek/config";
 export const teekConfig = defineTeekConfig({
   vitePlugins: {
     autoFrontmatter: true,
+    // 代码示例目录（demo/）里的 README 等不是博客文章，
+    // 不参与 frontmatter 自动生成、侧边栏收录与文章列表聚合。
+    autoFrontmatterOption: {
+      globOptions: {
+        ignore: ["**/demo/**"],
+      },
+    },
+    fileContentLoaderIgnore: ["**/demo/**"],
     sidebar: true, // 是否启用 sidebar 插件
     sidebarOption: {
-      ignoreList: ["/", "assets", "images"], // sidebar 插件忽略的路径列表，支持 glob 表达式
+      ignoreList: ["/", "assets", "images", "demo"], // sidebar 插件忽略的路径列表，支持 glob 表达式
       ignoreWarn: true, // 是否在控制台显示忽略路径的警告信息
       ignoreIndexMd: true, // 是否忽略每个目录下的 index.md 文件
       collapsed: false, // 是否默认折叠侧边栏

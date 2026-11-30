@@ -53,6 +53,8 @@ export default defineConfig({
   ],
   base,
   srcDir: "./src",
+  // 代码示例目录不是站点页面，排除后不会生成 README.html 之类的产物
+  srcExclude: ["**/demo/**"],
   outDir: ".vitepress/dist",
   cleanUrls: true,
   lastUpdated: true,
