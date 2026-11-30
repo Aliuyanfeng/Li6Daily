@@ -8,3 +8,6 @@ CODEBUDDY.md
 # 避免误伤站点资源目录 src/public/（前面加 / 表示锚定到仓库根）
 /public/
 .avlcode/
+
+# 本地临时工作区：调研脚本、抓取缓存、临时虚拟环境等，不入库
+/_scratch/
