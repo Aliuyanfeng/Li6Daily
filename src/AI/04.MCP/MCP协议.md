@@ -21,15 +21,7 @@ categories:
 | **MCP Client** | 由 Host 为每个 Server 创建，负责与该 Server 通信（1:1） | 宿主内的连接实例 |
 | **MCP Server** | 暴露能力的程序，可被本地或远程部署 | 文件系统 Server、GitHub Server、数据库 Server |
 
-```
-┌─────────────────── Host（宿主应用） ───────────────────┐
-│  LLM 引擎                                           │
-│   ├─ MCP Client A ═══════▶ MCP Server A（文件系统）  │
-│   ├─ MCP Client B ═══════▶ MCP Server B（GitHub）    │
-│   └─ MCP Client C ═══════▶ MCP Server C（数据库）    │
-└───────────────────────────────────────────────────────┘
-       （每个 Client 与对应 Server 1:1 连接）
-```
+![Host / Client / Server 三层结构：Host 内一个 LLM 引擎带多个 Client，每个 Client 与对应 Server 1:1 连接](./images/host-arch.webp)
 
 ---
 
@@ -88,24 +80,7 @@ MCP 所有消息都符合 **JSON-RPC 2.0** 规范，分三类：
 
 建立连接后，先完成**协议版本协商**与**能力声明**，双方才知道对方"能做什么"。
 
-```
-Client                                          Server
-  │                                                │
-  │  ── initialize ───────────────────────────▶   │
-  │     { protocolVersion,                       │
-  │       capabilities: { tools, resources },     │
-  │       clientInfo: { name, version } }         │
-  │                                                │
-  │  ◀──────────── initialize result ───────────   │
-  │     { protocolVersion,                        │
-  │       capabilities: { tools, resources,       │
-  │                      prompts, logging },       │
-  │       serverInfo: { name, version } }         │
-  │                                                │
-  │  ── notifications/initialized ────────────▶   │   （通知，无响应）
-  │                                                │
-  │        ← 此后进入正常操作阶段 →                │
-```
+![初始化握手：Client 发 initialize，Server 回能力清单，Client 再发 initialized 通知](./images/handshake.webp)
 
 - Client 在 `initialize` 中声明自己支持的 capabilities（如是否支持 sampling）。
 - Server 回告自己暴露的能力（tools/resources/prompts 等），并协商 `protocolVersion`（取双方都支持的最高版本）。
@@ -116,28 +91,14 @@ Client                                          Server
 握手完成后，进入双向交互。最典型的两条链路是**工具发现 + 工具调用**，以及资源/提示的读取。
 
 #### （1）工具发现：`tools/list`
-```
-Client ── tools/list ─────────────────────▶ Server
-Client ◀── { tools: [                      ── Server
-              { name:"query_db",
-                description:"查询数据库",
-                inputSchema:{ type:"object",
-                  properties:{ sql:{type:"string"} } } } ] }
-```
+
+![工具发现：Client 请求 tools/list，Server 返回工具清单](./images/tools-list.webp)
 Client 用返回的工具清单（含名称、描述、入参 JSON Schema）构建给 LLM 的"可用工具列表"。
 
 #### （2）工具调用：`tools/call`
 模型决定调用某工具后，Client 代发调用并拿回结果：
-```
-Client ── tools/call ─────────────────────▶ Server
-        { name:"query_db",
-          arguments:{ sql:"SELECT * FROM users" } }
 
-Client ◀── { content:[                    ── Server
-              { type:"text",
-                text:"[{id:1,name:'Ali'}]" } ],
-            isError:false }
-```
+![工具调用：Client 发 tools/call，Server 返回 content 结果](./images/tools-call.webp)
 - `arguments` 必须符合工具声明的 `inputSchema`。
 - 结果以 `content` 数组返回（可含 text / image / resource 多种块）。
 - Client 把结果作为**新一段 Context 回灌给 LLM**，模型据此继续推理（即 ReAct 循环中的 Observation）。
@@ -152,10 +113,8 @@ prompts/get      → 取某个模板并填充参数
 
 #### （4）Server 反向请求：Sampling
 Server 也能"反过来"请求 Host 的 LLM 能力（需 Client 在 initialize 时声明支持 sampling）：
-```
-Server ── sampling/createMessage ────────▶ Host(LLM)
-Server ◀── { content:"模型生成结果" } ────── Host
-```
+
+![Sampling：Server 反向请求 Host 的 LLM 生成内容](./images/sampling.webp)
 这让 Server 具备"思考"能力（例如根据上下文自动补全参数），而不只是被动执行。
 
 #### （5）通知与日志
@@ -164,35 +123,15 @@ Server ◀── { content:"模型生成结果" } ────── Host
 - `notifications/message`（Logging）：上报日志，便于调试。
 
 ### 阶段 3：关闭（Shutdown）
-```
-Client ── shutdown ──────────────────────▶ Server   （请求）
-Client ◀── {} ──────────────────────────── Server   （确认）
-Client ── notifications/exit ────────────▶ Server   （通知，进程退出）
-```
+
+![关闭流程：先发 shutdown 等确认，再发 exit 通知](./images/shutdown.webp)
 Client 先发 `shutdown` 请求并等确认，再发 `exit` 通知，Server 结束进程/连接。
 
 ---
 
-## 五、完整时序图（一次工具调用全链路）
+## 五、完整链路（一次工具调用全流程）
 
-```
-用户提问          Host/Client        MCP Server         LLM
-   │                 │                   │                │
-   │ "查用户表"      │                   │                │
-   ├────────────────▶│                   │                │
-   │                 ├─ initialize ────▶ │  (握手)         │
-   │                 │◀─ initialized ────┤                │
-   │                 ├─ tools/list ────▶ │                │
-   │                 │◀─ 工具清单 ───────┤                │
-   │                 ├──────────────────────────────────▶│ 给工具列表
-   │                 │◀──────────────────────────────────┤ 决定调 query_db
-   │                 ├─ tools/call(query_db)────────────▶│
-   │                 │◀─ 查询结果 ───────────────────────┤
-   │                 ├──────────────────────────────────▶│ 结果回灌上下文
-   │                 │◀──────────────────────────────────┤ 生成最终回答
-   │◀────────────────┤                                   │
-   │   回答 + 引用    │                   │                │
-```
+![完整链路：用户提问 → 发现工具 → 选择工具 → 执行调用 → 回灌回答](./images/full-chain.webp)
 
 ---
 
