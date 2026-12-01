@@ -59,31 +59,27 @@ HTTPS 连接建立分两个阶段：**TCP 三次握手**（建立可靠传输）
 
 ### 整体交互流程
 
-```
-客户端                                    服务器
-  |                                         |
-  |  ===== TCP 三次握手 =====               |
-  |  ---- SYN ------------------------->    |
-  |  <--- SYN + ACK -------------------     |
-  |  ---- ACK ------------------------->    |
-  |                                         |
-  |  ===== TLS 握手 =====                   |
-  |  ---- Client Hello ----------------->   |  ① 支持的 TLS 版本、密码套件列表、客户端随机数
-  |                                         |
-  |  <--- Server Hello -----------------    |  ② 选定的版本/套件、服务器随机数
-  |  <--- Certificate ------------------    |  ③ 服务器数字证书（含公钥）
-  |  <--- Server Key Exchange ---------     |  ④ (DH 类) 服务器公钥参数
-  |  <--- Server Hello Done ------------    |
-  |                                         |
-  |  ---- Client Key Exchange --------→    |  ⑤ 用证书公钥加密「预主密钥」(RSA) 或发公钥参数 (DH)
-  |  ---- Change Cipher Spec --------→      |  ⑥ 通知：之后用协商密钥加密
-  |  ---- Finished (加密) ------------→     |  ⑦ 校验握手完整性
-  |                                         |
-  |  <--- Change Cipher Spec ---------      |
-  |  <--- Finished (加密) -------------     |  ⑧ 服务器同样确认
-  |                                         |
-  |  ===== 应用数据（对称加密传输）=====     |
-  |  <--- 加密的 HTTP 响应 -----------      |
+```mermaid
+sequenceDiagram
+    participant C as 客户端
+    participant S as 服务器
+    Note over C,S: TCP 三次握手
+    C->>S: SYN
+    S-->>C: SYN + ACK
+    C->>S: ACK
+    Note over C,S: TLS 握手
+    C->>S: Client Hello ① 支持的 TLS 版本、密码套件列表、客户端随机数
+    S-->>C: Server Hello ② 选定的版本 / 套件、服务器随机数
+    S-->>C: Certificate ③ 服务器数字证书（含公钥）
+    S-->>C: Server Key Exchange ④ （DH 类）服务器公钥参数
+    S-->>C: Server Hello Done
+    C->>S: Client Key Exchange ⑤ 用证书公钥加密预主密钥（RSA）或发公钥参数（DH）
+    C->>S: Change Cipher Spec ⑥ 通知之后改用协商密钥加密
+    C->>S: Finished（加密）⑦ 校验握手完整性
+    S-->>C: Change Cipher Spec
+    S-->>C: Finished（加密）⑧ 服务器同样确认
+    Note over C,S: 应用数据（对称加密传输）
+    S-->>C: 加密的 HTTP 响应
 ```
 
 ### 关键交互步骤说明

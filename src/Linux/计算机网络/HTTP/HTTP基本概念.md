@@ -167,19 +167,14 @@ HTTP 缓存分为**强缓存**和**协商缓存**两大类。
 
 ### 3. 缓存决策流程
 
-```
-请求资源
-   │
-   ▼
-是否命中强缓存 (Cache-Control / Expires)?
-   │ 是 ───► 200 (from cache)，直接用，不发请求
-   │ 否
-   ▼
-发请求，带 If-Modified-Since / If-None-Match
-   │
-   ▼
-服务器比对 ── 资源未变 ──► 304 Not Modified，用本地缓存
-            ── 资源已变 ──► 200 OK，返回新内容并更新缓存
+```mermaid
+flowchart TD
+    A["请求资源"] --> B{"是否命中强缓存<br/>(Cache-Control / Expires)？"}
+    B -->|"是"| B1["200 (from cache)<br/>直接用，不发请求"]
+    B -->|"否"| C["发请求，带 If-Modified-Since / If-None-Match"]
+    C --> D{"服务器比对资源"}
+    D -->|"资源未变"| D1["304 Not Modified<br/>用本地缓存"]
+    D -->|"资源已变"| D2["200 OK<br/>返回新内容并更新缓存"]
 ```
 
 ### 4. 其他缓存手段
