@@ -34,8 +34,9 @@ categories:
 
 神经网络只能吃数字。所以「文本 → token」是两步：
 
-```
-"tokenization" ──分词器──▶ ["token", "ization"] ──查表──▶ [12345, 6789] ──▶ 模型
+```mermaid
+flowchart LR
+    A["tokenization"] -->|"分词器"| B["token + ization"] -->|"查表"| C["12345, 6789"] --> D["模型"]
 ```
 
 - 第一步是文本层面的切分规则（本文重点）；
@@ -214,16 +215,18 @@ BPE 并不直接对整串合并。它**先按一层规则切成小块**，再在
 
 很多人以为「窗口 = 我能输入的字数」，其实它装的是**这一轮请求的全部内容**：
 
-```text
-┌──────────────────── Context Window ────────────────────┐
-│ system prompt                                          │
-│ 工具定义（Tools / MCP 的 JSON schema）                  │  ← Agent 场景下最容易被忽略的固定开销
-│ 历史消息（user / assistant 多轮）                       │
-│ 历史工具调用与工具返回值                                 │  ← 读一次大文件，可能就占掉几十 K
-│ 你这次的问题                                             │
-│ ─────────────── 到这里是输入（input）───────────────    │
-│ 模型正在生成的输出（output，边生成边占位）               │
-└────────────────────────────────────────────────────────┘
+```mermaid
+flowchart TB
+    subgraph CW["Context Window"]
+        direction TB
+        C1["system prompt"]
+        C2["工具定义（Tools / MCP 的 JSON schema）<br/>Agent 场景最容易被忽略的固定开销"]
+        C3["历史消息（user / assistant 多轮）"]
+        C4["历史工具调用与工具返回值<br/>读一次大文件可能就占掉几十 K"]
+        C5["你这次的问题"]
+        C6["模型正在生成的输出（边生成边占位）"]
+    end
+    C5 -->|"到此为止是输入 input"| C6
 ```
 
 两个工程上很重要的推论：
@@ -350,27 +353,17 @@ def estimate_tokens_zh(text: str) -> int:
 
 把前面的内容串成一条完整管线：
 
-```text
-原文
- │
- ├─ ① 规范化（Normalization，可选）
- │      Unicode 归一化（NFC/NFKC）、大小写处理、控制字符清理
- │      SentencePiece 把空格转义为 ▁；GPT 系把前导空格并入 token
- │
- ├─ ② 预分词（Pre-tokenization）
- │      按正则切成不跨词、不跨空白的小块（见 1.5 节）
- │
- ├─ ③ 子词切分（BPE / WordPiece / Unigram）
- │      在小块内部按词表合并或求最优切分
- │
- ├─ ④ 查表（Vocabulary lookup）
- │      片段 → 整数 ID；词表外内容由字节级方案回退
- │
- └─ ⑤ 附加特殊 token
-         BOS / EOS / <|im_start|> 等控制符号会被插入，同样占窗口、同样计费
- │
- ▼
-ID 序列 ──▶ 模型前向计算 ──▶ 逐 token 输出 ──▶ 反查表拼回字符串
+```mermaid
+flowchart TB
+    A["原文"] --> B["① 规范化（Normalization，可选）<br/>Unicode NFC/NFKC、大小写处理、控制字符清理"]
+    B --> C["② 预分词（Pre-tokenization）<br/>按正则切成不跨词、不跨空白的小块"]
+    C --> D["③ 子词切分<br/>BPE / WordPiece / Unigram"]
+    D --> E["④ 查表（Vocabulary lookup）<br/>片段 → 整数 ID，表外由字节级回退"]
+    E --> F["⑤ 附加特殊 token<br/>BOS / EOS / im_start 等，占窗口也计费"]
+    F --> G["ID 序列"]
+    G --> H["模型前向计算"]
+    H --> I["逐 token 输出"]
+    I --> J["反查表拼回字符串"]
 ```
 
 **工程上要抓住三个接口点**：
