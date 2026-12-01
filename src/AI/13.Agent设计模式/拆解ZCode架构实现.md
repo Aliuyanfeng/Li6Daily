@@ -42,26 +42,11 @@ categories:
 
 `apps/zcode-cli` 是一个 turbo monorepo。抛开 TUI 和打包，Agent 内核的分层是：
 
-```text
-┌─────────────────────────────────────────────────┐
-│  runner / bootstrap   进程入口、模型工厂、装配     │
-└─────────────────────────────────────────────────┘
-              ↓
-┌─────────────────────────────────────────────────┐
-│  core       Agent Loop、Tool Registry、          │
-│             Executor、Permission、Scheduler      │
-│             —— 只表达"意图"，不碰外部世界        │
-└─────────────────────────────────────────────────┘
-              ↓ 依赖接口（Port）
-┌─────────────────────────────────────────────────┐
-│  contracts  Port 接口 + Zod runtime schema       │
-│             + 事件定义 + 模型契约                 │
-└─────────────────────────────────────────────────┘
-              ↑ 实现接口
-┌─────────────────────────────────────────────────┐
-│  adapters   fs / exec / http / storage / mcp     │
-│             —— 所有副作用在这里落地               │
-└─────────────────────────────────────────────────┘
+```mermaid
+flowchart TB
+    R["runner / bootstrap<br/>进程入口、模型工厂、装配"] --> C["core<br/>Agent Loop、Tool Registry、Executor、Permission、Scheduler<br/>只表达「意图」，不碰外部世界"]
+    C -->|"依赖接口（Port）"| P["contracts<br/>Port 接口 + Zod runtime schema + 事件定义 + 模型契约"]
+    A["adapters<br/>fs / exec / http / storage / mcp<br/>所有副作用在这里落地"] -->|"实现接口"| P
 ```
 
 **关键设计**：`core` 依赖 `contracts`（接口），`adapters` 实现 `contracts`。于是 `core` 完全不知道文件系统是本地磁盘还是远程沙箱，也不知道 HTTP 走的是哪个 provider。
@@ -321,14 +306,14 @@ ZCode 对 trace 的要求非常严格：
 
 标识符的层级关系也定义清楚了：
 
-```text
-traceId                       一次完整任务链
-  └── sessionId               会话
-       └── turnId             一轮对话
-            └── messageId     消息
-                 └── toolCallId   工具调用
-                      └── spanId  执行跨度
-                           └── parentSpanId
+```mermaid
+flowchart TB
+    T["traceId<br/>一次完整任务链"] --> S["sessionId<br/>会话"]
+    S --> TU["turnId<br/>一轮对话"]
+    TU --> M["messageId<br/>消息"]
+    M --> TC["toolCallId<br/>工具调用"]
+    TC --> SP["spanId<br/>执行跨度"]
+    SP --> PS["parentSpanId"]
 ```
 
 外加一条硬约束：
@@ -353,14 +338,11 @@ traceId                       一次完整任务链
 
 ZCode 的做法是强制**同源**：
 
-```text
-       current turn model capability
-                  │
-      ┌───────────┼───────────┐
-      ▼           ▼           ▼
-provider tool   executor    handler
-descriptor      ToolEntry   capability
-/ JSON Schema   / Schema    branch
+```mermaid
+flowchart TB
+    C["current turn model capability"] --> P["provider tool descriptor<br/>JSON Schema"]
+    C --> E["executor<br/>ToolEntry / Schema"]
+    C --> H["handler<br/>capability branch"]
 ```
 
 三者必须来自**同一份当前 turn 的能力快照**。还补充了三个细节：

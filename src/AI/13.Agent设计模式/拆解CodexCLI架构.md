@@ -77,10 +77,12 @@ codex-rs/
 
 Codex 用一对队列解耦前端和核心，这套模型叫 **SQ / EQ**（Submission Queue / Event Queue）：
 
-```text
-Frontend ──submit(Op)──▶ Submission Queue ──▶ Core（异步消费）
-                                              │
-Frontend ◀──stream(EventMsg)── Event Queue ◀──┘
+```mermaid
+flowchart LR
+    F["Frontend"] -->|"submit(Op)"| SQ["Submission Queue"]
+    SQ --> C["Core（异步消费）"]
+    C --> EQ["Event Queue"]
+    EQ -->|"stream(EventMsg)"| F
 ```
 
 - **`Op`**（Operation）：前端提交的命令。用户的一句自然语言输入会先包成 `UserInput`，再转成一次提交（如 `StartIfIdleSubmission`）。
@@ -255,17 +257,11 @@ Codex 同时支持**本地进程内**和**云端**两条摘要路径：
 
 Codex 的持久记忆是语料里最激进的设计，论文称它为**第一个长期记忆由 agent 而非代码维护的系统**：
 
-```text
-最近会话 rollout
-   │  第一阶段：逐 rollout 的 LLM 抽取
-   ▼
-SQLite 状态库（租约任务、重试退避、密钥脱敏）
-   │  第二阶段：整合
-   ▼
-~/.codex/memories/（git 基线化的文件系统产物）
-   ▲
-   │  由一个沙箱化内部子 Agent 完成：
-   │  无审批、无网络、本地只写，审阅 git 风格的 workspace diff
+```mermaid
+flowchart TB
+    A["最近会话 rollout（分批）"] -->|"第一阶段：逐 rollout 的 LLM 抽取"| B["SQLite 状态库<br/>租约任务、重试退避、密钥脱敏"]
+    B -->|"第二阶段：整合"| C["~/.codex/memories/<br/>git 基线化的文件系统产物"]
+    C -.->|"由沙箱化内部子 Agent 完成：无审批、无网络、本地只写，审阅 git 风格 diff"| B
 ```
 
 四个细节决定了这套东西不会失控：

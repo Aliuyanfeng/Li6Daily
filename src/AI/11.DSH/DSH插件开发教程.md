@@ -50,20 +50,19 @@ categories:
 
 ### 2.1 一张图看懂 DSH 的结构
 
-```text
-┌─────────────────────────────────────────────────────────┐
-│  浏览器（你看到的 Web 页面）                              │
-│  = Client（客户端）                                      │
-│  React 界面：会话区、输入框、设置页……                     │
-│  ← 插件的 client/index.mjs 在这里跑                      │
-└───────────────────────┬─────────────────────────────────┘
-                        │ HTTP（页面 ↔ 本地服务）
-┌───────────────────────┴─────────────────────────────────┐
-│  本地 Node.js 服务（dsh 启动）                            │
-│  = Host（宿主端）                                        │
-│  Agent 循环、工具执行、会话存储、HTTP 路由……              │
-│  ← 插件的 index.mjs 在这里跑                             │
-└─────────────────────────────────────────────────────────┘
+```mermaid
+flowchart TB
+    subgraph BR["浏览器：你看到的 Web 页面（Client 客户端）"]
+        direction TB
+        BR1["React 界面：会话区、输入框、设置页……"]
+        BR2["插件的 client/index.mjs 在这里跑"]
+    end
+    subgraph ND["本地 Node.js 服务（dsh 启动，Host 宿主端）"]
+        direction TB
+        ND1["Agent 循环、工具执行、会话存储、HTTP 路由……"]
+        ND2["插件的 index.mjs 在这里跑"]
+    end
+    BR1 -->|"HTTP（页面 ↔ 本地服务）"| ND1
 ```
 
 **关键认知：一个插件有两半**。
@@ -87,13 +86,13 @@ categories:
 
 配置树的叠加顺序（后叠加的覆盖先叠加的）：
 
-```text
-空配置
- → 官方基础 bundle 的 patch
- → 每个已安装插件的 cordis.patch.yml
- → profile 自己的 cordis.patch.yml
- → $DSH_HOME/cordis.patch.yml（用户全局）
- → 启动参数 --patch 指定的覆盖层
+```mermaid
+flowchart TB
+    L1["空配置"] --> L2["官方基础 bundle 的 patch"]
+    L2 --> L3["每个已安装插件的 cordis.patch.yml"]
+    L3 --> L4["profile 自己的 cordis.patch.yml"]
+    L4 --> L5["$DSH_HOME/cordis.patch.yml（用户全局）"]
+    L5 --> L6["启动参数 --patch 指定的覆盖层"]
 ```
 
 ### 2.3 插件的两种形态
@@ -699,9 +698,10 @@ function useStore(store) {
 
 **根因**：`dsh plugin add ./xxx` 走 pnpm 的 `file:` 协议，pnpm 会把整个包**复制**一份到 profile 的 `node_modules`——服务跑的是那份副本，不是你的源码目录。
 
-```text
-改源码 → 副本不动 → 页面纹丝不动
-重启服务也没用（重启 ≠ 重装包）
+```mermaid
+flowchart LR
+    A["改源码"] --> B["副本不动"] --> C["页面纹丝不动"]
+    C -.-> D["重启服务也没用<br/>重启 ≠ 重装包"]
 ```
 
 **修法（三选一）**：

@@ -50,8 +50,9 @@ MiniMax Code 就是这么干的——它 vendored 了四个 pi 包（`agent`、`
 
 主路径一句话：
 
-```text
-AgentSession → Agent → runAgentLoop → streamFn → ModelRuntime
+```mermaid
+flowchart LR
+    A["AgentSession"] --> B["Agent"] --> C["runAgentLoop"] --> D["streamFn"] --> E["ModelRuntime"]
 ```
 
 注意这条链上有两个容易混的点：
@@ -78,14 +79,16 @@ v0.85 的 monorepo 比四个包大得多。官方文档很坦诚地列了一张"
 
 先把最小形态摆出来。一个 Agent 和普通聊天的区别不在于"模型会做事"，而在于**程序给了模型一组可调用的能力，并且由程序负责执行**。
 
-```text
-用户问题 → LLM → 文本回答
+```mermaid
+flowchart LR
+    A["用户问题"] --> B["LLM"] --> C["文本回答"]
 ```
 
 变成：
 
-```text
-用户问题 → LLM → 工具调用请求 → 程序执行 → 结果回填 → LLM → ...
+```mermaid
+flowchart LR
+    A["用户问题"] --> B["LLM"] --> C["工具调用请求"] --> D["程序执行"] --> E["结果回填"] --> B
 ```
 
 最小实现的伪代码就这么点：
@@ -196,26 +199,19 @@ async function runLoop(...) {
 
 这是 Pi 文档里写得最好的一节。用户敲下回车，到模型收到请求，中间有七个阶段：
 
-```text
-用户输入 "帮我重构这个函数"
-  │
-  ▼
-InteractiveMode.run()
-  getUserInput() → session.prompt(text)
-  │
-  ▼
-AgentSession.prompt()
-  1. 斜杠命令？扩展命令直接执行
-  2. input 扩展事件（可拦截或改写）
-  3. 展开 skill / prompt template
-  4. 若正在流式输出 → steer 或 follow-up 排队
-  5. ModelRuntime 检查模型和认证
-  6. 必要时先 compaction
-  7. 触发 before_agent_start
-  8. _runAgentPrompt(messages)
-  │
-  ▼
-Agent.prompt() → runAgentLoop()
+```mermaid
+flowchart TB
+    A["用户输入「帮我重构这个函数」"] --> B["InteractiveMode.run()<br/>getUserInput() → session.prompt(text)"]
+    B --> C["AgentSession.prompt()"]
+    C --> C1["1. 斜杠命令？扩展命令直接执行"]
+    C --> C2["2. input 扩展事件（可拦截或改写）"]
+    C --> C3["3. 展开 skill / prompt template"]
+    C --> C4["4. 若正在流式输出 → steer 或 follow-up 排队"]
+    C --> C5["5. ModelRuntime 检查模型和认证"]
+    C --> C6["6. 必要时先 compaction"]
+    C --> C7["7. 触发 before_agent_start"]
+    C --> C8["8. _runAgentPrompt(messages)"]
+    C8 --> D["Agent.prompt() → runAgentLoop()"]
 ```
 
 逐个阶段看，重点在"为什么这一步必须在这里"。
@@ -358,15 +354,15 @@ Pi 在 v0.80 之后把模型层拆成了两层：`pi-ai` 提供通用的 `Models
 2. **Provider 自带认证和模型目录**
 3. **coding-agent 用 `ModelRuntime` 做产品级组合**
 
-```text
-coding-agent ModelRuntime
-  └── pi-ai Models
-        ├── Provider anthropic
-        ├── Provider openai
-        └── ...
-              ├── auth
-              ├── getModels()
-              └── stream / streamSimple
+```mermaid
+flowchart LR
+    A["coding-agent ModelRuntime"] --> B["pi-ai Models"]
+    B --> B1["Provider anthropic"]
+    B --> B2["Provider openai"]
+    B --> B3["……"]
+    B1 --> C1["auth"]
+    B1 --> C2["getModels()"]
+    B1 --> C3["stream / streamSimple"]
 ```
 
 ### Provider 就是"一家服务的完整配置"
@@ -583,13 +579,13 @@ export async function compact(
 
 ### 压缩事件与扩展钩子
 
-```text
-compaction_start { reason: "manual" }
-  → session_before_compact
-  → compact() 或扩展提供的摘要
-  → 写入 compaction 条目
-  → session_compact 或 session_compact_failed
-  → compaction_end
+```mermaid
+flowchart LR
+    A["compaction_start<br/>reason: manual"] --> B["session_before_compact"]
+    B --> C["compact()<br/>或扩展提供的摘要"]
+    C --> D["写入 compaction 条目"]
+    D --> E["session_compact<br/>或 session_compact_failed"]
+    E --> F["compaction_end"]
 ```
 
 扩展可以取消，也可以整个替换摘要：

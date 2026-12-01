@@ -25,28 +25,23 @@ DSH 的架构文档开头就给了一个非常明确的立场：
 
 这句话值得反复读。大多数 coding agent 的架构是：
 
-```text
-┌─────────────────┐
-│   固定内核       │  ← 想改这里，只能 fork 或者打补丁
-│  agent loop     │
-│  工具执行       │
-│  会话管理       │
-└─────────────────┘
-        ↑
-   插件只能挂在这里
+```mermaid
+flowchart BT
+    P["插件只能挂在这里"] -->|"想改内核，只能 fork 或者打补丁"| K["固定内核<br/>agent loop · 工具执行 · 会话管理"]
 ```
 
 DSH 是：
 
-```text
-┌──────────────────────────────────────────┐
-│            Cordis 上下文（ctx）           │
-│  ┌────────┐ ┌────────┐ ┌────────┐       │
-│  │agent   │ │tools   │ │sessions│  ...  │
-│  │loop    │ │        │ │        │       │
-│  └────────┘ └────────┘ └────────┘       │
-│       ↑ 全部是插件，全部可替换            │
-└──────────────────────────────────────────┘
+```mermaid
+flowchart TB
+    subgraph CTX["Cordis 上下文（ctx）"]
+        direction LR
+        C1["agent loop"]
+        C2["tools"]
+        C3["sessions"]
+        C4["…"]
+    end
+    N["全部是插件，全部可替换"] -.-> CTX
 ```
 
 **连 agent loop 本身都是插件**（`ctx.agentLoop`）。这是本文所有其他设计的前提。
@@ -95,13 +90,13 @@ DSH 是：
 
 DSH 不是"一个配置"，而是**层层叠加出来的插件树**：
 
-```text
-起点：空条目列表
-  ↓ 叠加 profile 中有序的组合包
-  ↓ 叠加 profile 的 cordis.patch.yml
-  ↓ 叠加 home patch
-  ↓ 叠加 --patch overlay
-最终：运行中的插件树
+```mermaid
+flowchart TB
+    A["起点：空条目列表"] --> B["叠加 profile 中有序的组合包"]
+    B --> C["叠加 profile 的 cordis.patch.yml"]
+    C --> D["叠加 home patch"]
+    D --> E["叠加 --patch overlay"]
+    E --> F["最终：运行中的插件树"]
 ```
 
 两个核心概念：
@@ -309,38 +304,24 @@ turn/end
 
 `docs/tool-execution-pipeline.zh.md` 用一张流程图展示了完整管线。我把它压成线性的：
 
-```text
-模型产出 tool-call 块
-   ↓
-[写日志] tool/call            ← 执行之前先落盘
-   ↓
-[UI] 显示 pending 卡片
-   ↓
-tools/pre-execute 瀑布       ← hooks、权限、沙箱
-   ├─ deny → 跳过工具体
-   └─ ask  → ctx.approval 一次性询问
-              ├─ 允许一次 → 继续
-              └─ 拒绝/取消/无法回答 → 跳过
-   ↓
-已注册的单调守卫             ← deny 或弃权；身份受保护
-   ↓
-tools/execute 瀑布           ← 超时、重试、指标（环绕分发）
-   ↓
-工具 execute() 本体
-   ├─ fs/write-intent 或 fs/edit-intent（文件工具专属闸门）
-   └─ 工具自有会话事件（todo/write、fs/observed 等）
-   ↓
-projectContent               ← 安装执行准备好的内容
-   ↓
-tools/post-execute 瀑布      ← 接受、阻止、替换、追加上下文
-   ↓
-归一化                       ← 流水线/结果快照抛错 → isError
-   ↓
-finalizeContent              ← 最后一公里内容不变式
-   ↓
-[写日志] tools/result        ← 单一面向模型的结果
-   ↓
-[UI] 显示完成卡片；批次结算后注入 additionalContexts
+```mermaid
+flowchart TB
+    A["模型产出 tool-call 块"] --> B["写日志 tool/call<br/>执行之前先落盘"]
+    B --> C["UI 显示 pending 卡片"]
+    C --> D["tools/pre-execute 瀑布<br/>hooks、权限、沙箱"]
+    D -->|"deny"| X["跳过工具体"]
+    D -->|"ask"| Y["ctx.approval 一次性询问"]
+    Y -->|"允许一次"| E["已注册的单调守卫<br/>deny 或弃权，身份受保护"]
+    Y -->|"拒绝 / 取消 / 无法回答"| X
+    D -->|"通过"| E
+    E --> F["tools/execute 瀑布<br/>超时、重试、指标（环绕分发）"]
+    F --> G["工具 execute() 本体<br/>文件工具闸门、工具自有会话事件"]
+    G --> H["projectContent<br/>安装执行准备好的内容"]
+    H --> I["tools/post-execute 瀑布<br/>接受、阻止、替换、追加上下文"]
+    I --> J["归一化<br/>流水线 / 结果快照抛错 → isError"]
+    J --> K["finalizeContent<br/>最后一公里内容不变式"]
+    K --> L["写日志 tools/result<br/>单一面向模型的结果"]
+    L --> M["UI 显示完成卡片<br/>批次结算后注入 additionalContexts"]
 ```
 
 ### 三个设计要点

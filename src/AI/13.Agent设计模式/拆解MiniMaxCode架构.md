@@ -80,10 +80,12 @@ third_party/
 
 `docs/architecture.md` 用一行话写死了规范控制路径：
 
-```text
-TUI / exec / ACP → CliService → local Applications
-                → Session / Turn / Agent services
-                → Pi / model providers / local tools
+```mermaid
+flowchart LR
+    A["TUI / exec / ACP"] --> B["CliService 门面"]
+    B --> C["local Applications"]
+    C --> D["Session / Turn / Agent services"]
+    D --> E["Pi / model providers / local tools"]
 ```
 
 `mcode`（交互式 TUI）、`mcode exec`（无头，给 CI 与批量任务）、`mcode acp`（Agent Client Protocol，给 Zed 这类编辑器）三个入口，最终都落到同一个 `CliService`。
@@ -351,17 +353,17 @@ Pi 的工具调用是可以并行的。并行意味着多个 promise 分支在�
 
 如果权限系统对 bash 只做"命令名 + 参数前缀"匹配，那 `curl x && rm -rf ~` 一定能绕过去。所以这里有一条完整流水线：
 
-```text
-shell-tokenize / bash-split（分词、拆子命令）
-  → bash-ast（AST 解析）
-  → 分层评估：
-      bash-fast-allow    平凡安全命令快速放行
-      bash-rule-match    四种 shell 规则匹配
-      bash-safety-scan   安全扫描
-      slow-command scan  昂贵操作
-      bash-write-target  写目标提取
-      bash-wrapper-unwrap 解包藏在环境变量里的命令
-  → subcommandResults 写进 DecisionReason
+```mermaid
+flowchart TB
+    A["shell-tokenize / bash-split<br/>分词、拆子命令"] --> B["bash-ast（AST 解析）"]
+    B --> C["分层评估"]
+    C --> C1["bash-fast-allow<br/>平凡安全命令快速放行"]
+    C --> C2["bash-rule-match<br/>四种 shell 规则匹配"]
+    C --> C3["bash-safety-scan<br/>安全扫描"]
+    C --> C4["slow-command scan<br/>昂贵操作"]
+    C --> C5["bash-write-target<br/>写目标提取"]
+    C --> C6["bash-wrapper-unwrap<br/>解包藏在环境变量里的命令"]
+    C --> D["subcommandResults 写进 DecisionReason"]
 ```
 
 关键在"逐子命令判定"而不是整体判定。复合命令里每个子命令各自出结论，`curl` 那段可能 allow，`rm -rf` 那段必须 ask。
@@ -417,9 +419,9 @@ shell-tokenize / bash-split（分词、拆子命令）
 
 `ToolPermissionContext` 带两个字段：`sandboxEnabled`、`autoAllowBashIfSandboxed`。在 reducer 里它只开了一个极窄的逃逸口：
 
-```text
-toolName === 'bash' && sandboxEnabled && autoAllowBashIfSandboxed
-→ 忽略"整工具 bash"的 ask 规则
+```mermaid
+flowchart LR
+    A["toolName === 'bash'<br/>&& sandboxEnabled<br/>&& autoAllowBashIfSandboxed"] --> B["忽略「整工具 bash」的 ask 规则"]
 ```
 
 限制严格到四条同时成立：只对 bash、只当真启用沙箱、只作用于 ask 规则、且排在 deny 规则 / checker deny / 交互工具 ask / bypass-immune ask 之后。

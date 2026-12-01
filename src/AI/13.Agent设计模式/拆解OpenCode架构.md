@@ -57,14 +57,24 @@ packages/
 
 OpenCode 的进程结构：
 
-```text
-┌──────────┐   HTTP (OpenAPI)   ┌──────────────────────┐
-│  TUI     │ ─────────────────▶ │  server              │
-│  Web     │                    │   ├─ core/Session    │
-│  Desktop │ ◀──── 事件流 ────── │   ├─ SessionRunner   │
-│  SDK     │                    │   ├─ ToolRegistry    │
-└──────────┘                    │   └─ SQLite          │
-                                └──────────────────────┘
+```mermaid
+flowchart LR
+    subgraph CL["客户端"]
+        direction TB
+        C1["TUI"]
+        C2["Web"]
+        C3["Desktop"]
+        C4["SDK"]
+    end
+    subgraph SV["server"]
+        direction TB
+        S1["core/Session"]
+        S2["SessionRunner"]
+        S3["ToolRegistry"]
+        S4["SQLite"]
+    end
+    CL -->|"HTTP（OpenAPI）"| SV
+    SV -->|"事件流"| CL
 ```
 
 三层契约很清楚：
@@ -81,12 +91,12 @@ OpenCode 的进程结构：
 
 内部状态变化通过 `Bus` 广播，跨客户端同步靠**持久事件日志 + projector 重放**：
 
-```text
-用户输入
-  → Session 产生事件（message part 追加、工具开始/结束…）
-  → 事件写入 SQLite
-  → Bus 广播
-  → 各客户端重放得到一致视图
+```mermaid
+flowchart TB
+    A["用户输入"] --> B["Session 产生事件<br/>message part 追加、工具开始 / 结束……"]
+    B --> C["事件写入 SQLite"]
+    C --> D["Bus 广播"]
+    D --> E["各客户端重放得到一致视图"]
 ```
 
 `packages/core/src/session/projector.ts` 做的是投影：把事件序列折叠成当前消息状态。
@@ -97,10 +107,10 @@ OpenCode 的进程结构：
 
 OpenCode 的消息不是"一串 text"，而是**消息 + 类型化部件**：
 
-```text
-Session
-└── Message[]（role: user | assistant）
-      └── Part[]（text | file | tool | reasoning | patch | …）
+```mermaid
+flowchart TB
+    S["Session"] --> M["Message[]<br/>role: user | assistant"]
+    M --> P["Part[]<br/>text | file | tool | reasoning | patch | …"]
 ```
 
 Part 化的价值在循环层才体现出来：**待办事项可以是 Part。** 这一点是下一节的核心。
@@ -170,13 +180,11 @@ OpenCode 注册 17 个一方工具，用 **Effect schema** 定义参数。数量
 
 `edit` 的匹配不是"精确找不到就报错"，而是一条递进链：
 
-```text
-精确匹配
- → 行尾空白归一
- → 块锚点（block anchor）
- → 空白 / 缩进 / 转义归一
- → 上下文感知匹配
-（Levenshtein 相似度下限 0.65，带"不均衡匹配"守卫）
+```mermaid
+flowchart TB
+    A["精确匹配"] --> B["行尾空白归一"] --> C["块锚点（block anchor）"]
+    C --> D["空白 / 缩进 / 转义归一"]
+    D --> E["上下文感知匹配<br/>Levenshtein 相似度下限 0.65，带「不均衡匹配」守卫"]
 ```
 
 源码里有头注释，注明参考了 Cline 与 Gemini CLI 的评测结果。论文特别指出这一点：**编辑机制已经出现了明确的跨 harness 谱系**——Hermes 的九策略链注明"inspired by OpenCode"，OpenCode 的级联注明参考 Cline 和 Gemini。
@@ -222,8 +230,9 @@ npm run   → 3      # npm run build
 
 ### 五层规则叠加
 
-```text
-defaults → built-in agent → user config → per-agent → per-session
+```mermaid
+flowchart LR
+    A["defaults"] --> B["built-in agent"] --> C["user config"] --> D["per-agent"] --> E["per-session"]
 ```
 
 规则形如 `{ permission, pattern, action }`，glob 通配，**后者覆盖前者**（last match wins）。

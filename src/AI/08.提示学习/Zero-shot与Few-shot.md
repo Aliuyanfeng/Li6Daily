@@ -13,11 +13,16 @@ categories:
 - **Zero-shot（零样本）**：一句话描述任务，不给任何示例，直接让模型做。
 - **Few-shot（少样本 / 上下文学习 ICL）**：在 Prompt 里塞几个**示范（输入→输出对）**，让模型"照葫芦画瓢"。
 
-```
-           任务描述（Instruction）
-Zero-shot  ───────────────────────────────▶ 模型直接输出
-           + 几个示范（Example 1~k）
-Few-shot   ───────────────────────────────▶ 模型模仿示范输出
+```mermaid
+flowchart LR
+    subgraph Z["Zero-shot（零样本）"]
+        direction LR
+        Z1["任务描述（Instruction）"] --> Z2["模型直接输出"]
+    end
+    subgraph F["Few-shot（少样本）"]
+        direction LR
+        F1["任务描述（Instruction）<br/>+ 几个示范（Example 1~k）"] --> F2["模型模仿示范输出"]
+    end
 ```
 
 > 记忆：**Zero-shot 是"你告诉我规则"，Few-shot 是"我给你几个例子，你照着做"。**

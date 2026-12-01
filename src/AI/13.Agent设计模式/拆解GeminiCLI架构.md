@@ -54,19 +54,20 @@ packages/
 
 ## 三、一次请求的完整链路
 
-```text
-用户输入
-  → packages/cli（Ink/React 渲染层）拿到文本
-  → Config（依赖注入容器）
-  → GeminiClient
-      ├─ GeminiChat        维护会话历史与流式请求
-      ├─ ContentGenerator  底层生成器抽象
-      ├─ ToolRegistry      工具注册与查找
-      ├─ PolicyEngine      策略判定
-      └─ CoreToolScheduler 工具调度
-  → @google/genai SDK
-  → Gemini API
-  → 流式事件回传 → Scheduler 执行工具 → 结果回填 → 下一轮
+```mermaid
+flowchart TB
+    A["用户输入"] --> B["packages/cli<br/>Ink / React 渲染层"]
+    B --> C["Config（依赖注入容器）"]
+    C --> D["GeminiClient"]
+    D --> D1["GeminiChat<br/>维护会话历史与流式请求"]
+    D --> D2["ContentGenerator<br/>底层生成器抽象"]
+    D --> D3["ToolRegistry<br/>工具注册与查找"]
+    D --> D4["PolicyEngine<br/>策略判定"]
+    D --> D5["CoreToolScheduler<br/>工具调度"]
+    D --> E["@google/genai SDK"]
+    E --> F["Gemini API"]
+    F -->|"流式事件回传"| G["Scheduler 执行工具"]
+    G -->|"结果回填"| D
 ```
 
 ### Config 是依赖注入容器，不是配置对象
@@ -89,14 +90,15 @@ packages/
 
 Gemini CLI 的循环是 TypeScript 的 `async function*`：
 
-```text
-每一轮：
-  yield 类型化的 ServerGeminiStreamEvent  → UI 逐条渲染
-  ModelRouterService 选模型
-  @google/genai 流式请求
-  解析 functionCall
-  → Scheduler 调度执行
-  → 结果回填，进入下一轮
+```mermaid
+flowchart TB
+    A["每一轮开始"] --> B["yield 类型化的 ServerGeminiStreamEvent<br/>UI 逐条渲染"]
+    B --> C["ModelRouterService 选模型"]
+    C --> D["@google/genai 流式请求"]
+    D --> E["解析 functionCall"]
+    E --> F["Scheduler 调度执行"]
+    F --> G["结果回填"]
+    G --> A
 ```
 
 ### 为什么生成器比回调好
@@ -115,8 +117,14 @@ Gemini CLI 的循环是 TypeScript 的 `async function*`：
 
 `CoreToolScheduler` 把每次工具调用推进三个阶段：
 
-```text
-Validating → Executing → Completed / Errored
+```mermaid
+stateDiagram-v2
+    [*] --> Validating
+    Validating --> Executing
+    Executing --> Completed
+    Executing --> Errored
+    Completed --> [*]
+    Errored --> [*]
 ```
 
 **显式状态机的价值是"可中断点明确"。** 校验阶段失败，工具根本没执行；执行阶段失败，结果以错误形式回填给模型；两个阶段的失败语义不同，UI 可以给出不同提示。
@@ -157,8 +165,12 @@ Scheduler 默认并行执行工具调用，但有一层分区：
 
 哈希能抓的是"逐字节重复"——模型陷入了完全相同的动作。但真实卡死经常不是完全重复：
 
-```text
-写测试 → 跑测试失败 → 改一行 → 再跑 → 又失败 → 改另一行 → ...
+```mermaid
+flowchart LR
+    A["写测试"] --> B["跑测试失败"] --> C["改一行"] --> D["再跑"]
+    D -->|"又失败"| E["改另一行"]
+    E --> D
+    D -->|"通过"| F["结束"]
 ```
 
 每一步的哈希都不同，但整体没有进展。这种只有"看一眼全局在干什么"才能判断——所以交给 LLM。
@@ -225,8 +237,9 @@ Gemini CLI 有 35+ 个工具（论文口径），典型组合：`read_file`、`w
 
 真正独特的是 `edit` 的实现。它接受 old/new 字符串对，匹配走**级联**：
 
-```text
-精确匹配 → 空白灵活匹配 → 正则 → 模糊匹配
+```mermaid
+flowchart LR
+    A["精确匹配"] --> B["空白灵活匹配"] --> C["正则"] --> D["模糊匹配"]
 ```
 
 级联全部失败之后，还有一步：**起一次 LLM 子调用做"编辑修复"**——把失败的 old/new 对和模型给的指令一起交给一个小模型，让它重写这对字符串。
@@ -253,12 +266,12 @@ Gemini CLI 的上下文管理是语料里最"分层"的：
 
 ### 第一级：ChatCompressionService
 
-```text
-历史超过模型 token 上限的 50%
-  → 预处理：按 token 预算截断
-  → PreCompress 钩子（扩展可介入）
-  → 调 Gemini 生成状态快照
-  → 保留最近 30% 历史原文
+```mermaid
+flowchart TB
+    A["历史超过模型 token 上限的 50%"] --> B["预处理：按 token 预算截断"]
+    B --> C["PreCompress 钩子（扩展可介入）"]
+    C --> D["调 Gemini 生成状态快照"]
+    D --> E["保留最近 30% 历史原文"]
 ```
 
 **50% 触发、保留 30%** 这两个数字比大多数 harness 保守（很多是 80-90% 触发）。原因写在架构里：Gemini 模型窗口大（1M），但**大窗口下的注意力衰减更明显**，早压缩比晚压缩质量高。
@@ -286,8 +299,9 @@ v0.43–0.45 把它统一成 `ContextManager`：维护**原始图与活动图**�
 
 按文件跟踪压缩级别，四档：
 
-```text
-FULL（原文） → PARTIAL（部分） → SUMMARY（摘要） → EXCLUDED（排除）
+```mermaid
+flowchart LR
+    A["FULL（原文）"] --> B["PARTIAL（部分）"] --> C["SUMMARY（摘要）"] --> D["EXCLUDED（排除）"]
 ```
 
 论文指出这比 Claude Code 的"压缩/未压缩"二元划分细得多。**四档的意义在于渐进降级**：一个文件从"全文"降到"摘要"再到"排除"，每一步都可逆，而不是一刀切掉。
