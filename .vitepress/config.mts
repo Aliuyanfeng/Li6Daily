@@ -2,6 +2,7 @@ import { defineConfig } from "vitepress";
 import nav from "./guide/nav";
 import sidebar from "./guide/sidebar";
 import timeline from "vitepress-markdown-timeline";
+import { withMermaid } from "vitepress-plugin-mermaid";
 import process from "node:process";
 import { teekConfig } from "./teekConfig";
 
@@ -15,7 +16,8 @@ const BASE_BY_PLATFORM: Record<string, string> = {
 };
 const base = (DEPLOY_PLATFORM && BASE_BY_PLATFORM[DEPLOY_PLATFORM]) || "/";
 
-export default defineConfig({
+export default withMermaid(
+  defineConfig({
   extends: teekConfig,
   appearance: true,
   title: "Li6Daily",
@@ -104,4 +106,19 @@ export default defineConfig({
       md.use(timeline);
     },
   },
-});
+  // mermaid 渲染：浅色主题用 neutral（浅灰底、柔和线条），深色模式下插件会自动切换为 dark
+  mermaid: {
+    theme: "neutral",
+    fontFamily: "'PingFang SC', 'Microsoft YaHei', 'Helvetica Neue', Arial, sans-serif",
+    flowchart: {
+      curve: "basis",
+      padding: 14,
+      nodeSpacing: 48,
+      rankSpacing: 58,
+      htmlLabels: true,
+      wrappingWidth: 180,
+    },
+    sequence: { mirrorActors: false, messageAlign: "center" },
+  },
+  }),
+);
