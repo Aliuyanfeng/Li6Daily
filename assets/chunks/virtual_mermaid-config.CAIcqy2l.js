@@ -1,0 +1,1 @@
+const e={securityLevel:"loose",startOnLoad:!1,theme:"neutral",fontFamily:"'PingFang SC', 'Microsoft YaHei', 'Helvetica Neue', Arial, sans-serif",flowchart:{curve:"basis",padding:14,nodeSpacing:48,rankSpacing:58,htmlLabels:!1,wrappingWidth:400},sequence:{mirrorActors:!1,messageAlign:"center"}};export{e as default};
