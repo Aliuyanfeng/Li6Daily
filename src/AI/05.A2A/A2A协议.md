@@ -27,16 +27,14 @@ categories:
 | 关注单元 | Tool / Resource / Prompt | Agent Card / Task / Message |
 | 关系 | A2A 之上可以调用 MCP 暴露的工具 | 二者叠加构成完整 Agent 生态 |
 
-```
-            ┌─────────────────────────────────────────┐
-            │              多 Agent 系统               │
-            │                                           │
-            │   Client Agent ──A2A──▶ Remote Agent      │
-            │        │                    │             │
-            │        └────── MCP ──────▶ 工具/数据库     │
-            │        └────── MCP ──────▶ 文件系统        │
-            └─────────────────────────────────────────┘
-      A2A = Agent 横向协作   |   MCP = Agent 纵向接工具
+```mermaid
+flowchart LR
+    subgraph SYS["多 Agent 系统"]
+        direction LR
+        CA["Client Agent"] -->|"A2A（横向协作）"| RA["Remote Agent"]
+        CA -->|"MCP（纵向接工具）"| T1["工具 / 数据库"]
+        CA -->|"MCP（纵向接工具）"| T2["文件系统"]
+    end
 ```
 
 ---
@@ -148,50 +146,34 @@ A2A 完全**构建在成熟的 Web 标准之上**，不发明新传输：
 
 ### 1. 端到端协作步骤
 
-```
-Server Agent                         Client Agent
-─────────────                       ─────────────
-托管 AgentCard                        │
-  at /.well-known/agent.json          │
-        │                             │
-        │◀── ① 发现 AgentCard ────────┤
-        │                             │
-        │◀── ② tasks/send(Task) ─────┤
-        │     执行任务……              │
-        │── ③ SSE/推送：进度+Artifact─▶│
-        │                             │
-        │── ④ 返回最终 Artifact ─────▶│
-        │                             │
-        │◀── ⑤ tasks/get 取结果 ──────┤  （或已随流拿到）
+```mermaid
+sequenceDiagram
+    participant C as Client Agent
+    participant S as Server Agent
+    S->>S: 托管 AgentCard（/.well-known/agent.json）
+    C->>S: ① 发现 AgentCard
+    C->>S: ② tasks/send(Task)
+    S->>S: 执行任务……
+    S-->>C: ③ SSE / 推送：进度 + Artifact
+    S-->>C: ④ 返回最终 Artifact
+    C->>S: ⑤ tasks/get 取结果（或已随流拿到）
 ```
 
 ### 2. 任务状态机（Task Lifecycle）
 
-```
-        tasks/send
-   ┌──────────────────┐
-   │   submitted      │  已接收，尚未开始处理
-   └────────┬─────────┘
-            │
-            ▼
-   ┌──────────────────┐
-   │    working       │  Agent 正在处理（可经 SSE 流式回报进度）
-   └───┬──────────┬───┘
-       │          │
-   需要澄清      完成
-       │          │
-       ▼          ▼
-┌────────────┐  ┌────────────┐
-│input-required│  │ completed  │  成功，Artifact 可取
-└─────┬──────┘  └────────────┘
-      │ 用户/上游补充后继续
-      └────────────▶ working
-            │
-   失败/取消
-       ▼
-  ┌─────────┐   ┌─────────┐
-  │ failed  │   │ canceled │
-  └─────────┘   └─────────┘
+```mermaid
+stateDiagram-v2
+    state "input-required" as inputRequired
+    [*] --> submitted: tasks/send，已接收
+    submitted --> working: 开始处理
+    working --> inputRequired: 需要澄清
+    inputRequired --> working: 用户 / 上游补充后继续
+    working --> completed: 完成，Artifact 可取
+    working --> failed: 失败
+    working --> canceled: 取消
+    completed --> [*]
+    failed --> [*]
+    canceled --> [*]
 ```
 
 - **input-required** 是典型的人机协同闸门（Human-in-the-Loop）：远端 Agent 需要澄清才继续。
