@@ -104,12 +104,8 @@ Client 用返回的工具清单（含名称、描述、入参 JSON Schema）构�
 - Client 把结果作为**新一段 Context 回灌给 LLM**，模型据此继续推理（即 ReAct 循环中的 Observation）。
 
 #### （3）资源与提示
-```
-resources/list  → 列出可用资源（文件/数据源）
-resources/read   → 读取某资源内容（按 uri）
-prompts/list     → 列出提示模板
-prompts/get      → 取某个模板并填充参数
-```
+
+![资源与提示：resources 的 list/read，prompts 的 list/get](./images/resources-prompts.webp)
 
 #### （4）Server 反向请求：Sampling
 Server 也能"反过来"请求 Host 的 LLM 能力（需 Client 在 initialize 时声明支持 sampling）：
