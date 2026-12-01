@@ -11,3 +11,5 @@ CODEBUDDY.md
 
 # 本地临时工作区：调研脚本、抓取缓存、临时虚拟环境等，不入库
 /_scratch/
+# 子代理/worktree 临时目录（实验用 worktree 的残留）
+/.agents/
