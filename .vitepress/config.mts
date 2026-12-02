@@ -24,34 +24,11 @@ export default withMermaid(
   description: "个人技术博客，记录学习和工作中的点滴。",
   head: [
     // 站内资源必须带上 base，否则子路径部署（GitHub/GitLab Pages）下会 404。
-    // 注意：本数组中其余条目均为外部 URL（字体、CDN），不能加 base。
+    // 为了国内访问速度，这里不引入任何境外字体/CDN：
+    //   1. 主题实际使用 Inter，Roboto 从未被 CSS 引用，而 Google Fonts 在国内基本不可达，
+    //      留着只会让首屏卡到请求超时；
+    //   2. anime.js 与点击烟花脚本已无任何代码引用，且烟花脚本的源站已 404。
     ["link", { rel: "icon", href: `${base}favicon.png` }],
-    ["link", { rel: "preconnect", href: "https://fonts.googleapis.com" }],
-    ["link", { rel: "preconnect", href: "https://fonts.gstatic.com", crossorigin: "" }],
-    [
-      "link",
-      {
-        href: "https://fonts.googleapis.com/css2?family=Roboto&display=swap",
-        rel: "stylesheet",
-      },
-    ],
-    [
-      "script",
-      {
-        type: "text/javascript",
-        src: "https://lf6-cdn-tos.bytecdntp.com/cdn/expire-1-M/animejs/3.2.1/anime.min.js", //字节cdn
-        id: "anime.min.js-js",
-        defer: "defer",
-      },
-    ],
-    [
-      "script",
-      {
-        // src: "https://cpython666.github.io/js/clickjs/fireworks.js",
-        src: "https://live2d-hyde.netlify.app/Clickfireworks.js",
-        defer: "defer",
-      },
-    ],
   ],
   base,
   srcDir: "./src",
