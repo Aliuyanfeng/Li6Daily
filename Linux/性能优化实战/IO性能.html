@@ -6,56 +6,56 @@
     <title>Linux I/O 性能详解 | Li6Daily</title>
     <meta name="description" content="个人技术博客，记录学习和工作中的点滴。">
     <meta name="generator" content="VitePress v1.6.4">
-    <link rel="preload stylesheet" href="/Li6Daily/assets/style.jHIUc8r8.css" as="style">
+    <link rel="preload stylesheet" href="/Li6Daily/assets/style.BGYZFe-a.css" as="style">
     <link rel="preload stylesheet" href="/Li6Daily/vp-icons.css" as="style">
-    <script type="module" src="/Li6Daily/assets/chunks/metadata.bd13a56f.js"></script>
-    <script type="module" src="/Li6Daily/assets/app.CMufYLxy.js"></script>
+    <script type="module" src="/Li6Daily/assets/chunks/metadata.98789eee.js"></script>
+    <script type="module" src="/Li6Daily/assets/app.BBZSzqp6.js"></script>
     <link rel="preload" href="/Li6Daily/assets/inter-roman-latin.Di8DUHzh.woff2" as="font" type="font/woff2" crossorigin="">
-    <link rel="modulepreload" href="/Li6Daily/assets/chunks/framework.VVCLn7JY.js">
-    <link rel="modulepreload" href="/Li6Daily/assets/chunks/theme.BatY96iy.js">
+    <link rel="modulepreload" href="/Li6Daily/assets/chunks/framework.CaDkr8lr.js">
+    <link rel="modulepreload" href="/Li6Daily/assets/chunks/theme.CC17pFH1.js">
     <link rel="modulepreload" href="/Li6Daily/assets/chunks/katex.C5jXJg4s.js">
-    <link rel="modulepreload" href="/Li6Daily/assets/chunks/sizeCapture-INFHLROL.DEuDLpTL.js">
-    <link rel="modulepreload" href="/Li6Daily/assets/chunks/dagre-GXQ25YYZ.CEDCA6sq.js">
-    <link rel="modulepreload" href="/Li6Daily/assets/chunks/swimlanes-42K2YHIH.D5VV_sYq.js">
-    <link rel="modulepreload" href="/Li6Daily/assets/chunks/cose-bilkent-JH36ORCC.h2evlYym.js">
-    <link rel="modulepreload" href="/Li6Daily/assets/chunks/c4Diagram-7LVT6UL2.DBSxdMLP.js">
-    <link rel="modulepreload" href="/Li6Daily/assets/chunks/flowDiagram-HODETNUW.DRdUKD1x.js">
-    <link rel="modulepreload" href="/Li6Daily/assets/chunks/swimlanesDiagram-VR7AAH4N.CHM0SDM_.js">
-    <link rel="modulepreload" href="/Li6Daily/assets/chunks/erDiagram-RLTQ6QDP.rqiqwwYp.js">
-    <link rel="modulepreload" href="/Li6Daily/assets/chunks/gitGraphDiagram-WWUBYQGX.BgdvUPCg.js">
-    <link rel="modulepreload" href="/Li6Daily/assets/chunks/ganttDiagram-EL5Y4UJY.Cw4Re8nW.js">
-    <link rel="modulepreload" href="/Li6Daily/assets/chunks/infoDiagram-27XIBGKW.C4c7FYaq.js">
-    <link rel="modulepreload" href="/Li6Daily/assets/chunks/pieDiagram-E7YTZNPT.CPdOlJLK.js">
-    <link rel="modulepreload" href="/Li6Daily/assets/chunks/quadrantDiagram-AXDQQJYC.XMD33X6U.js">
-    <link rel="modulepreload" href="/Li6Daily/assets/chunks/xychartDiagram-S5SC5T6Z.B8ktgqgN.js">
-    <link rel="modulepreload" href="/Li6Daily/assets/chunks/requirementDiagram-BXWQKSXE.BzNyKOY8.js">
-    <link rel="modulepreload" href="/Li6Daily/assets/chunks/sequenceDiagram-WJ2MYXX4.DbpPe5LH.js">
-    <link rel="modulepreload" href="/Li6Daily/assets/chunks/classDiagram-ZZMXUADV.CuzMTG9T.js">
-    <link rel="modulepreload" href="/Li6Daily/assets/chunks/classDiagram-v2-VYDZK3BY.CuzMTG9T.js">
-    <link rel="modulepreload" href="/Li6Daily/assets/chunks/stateDiagram-D77RDMKH.CNnc4IN3.js">
-    <link rel="modulepreload" href="/Li6Daily/assets/chunks/stateDiagram-v2-MP3YSRHH.DnHJuCOA.js">
-    <link rel="modulepreload" href="/Li6Daily/assets/chunks/journeyDiagram-3NMN7TZE.C_-yqeJq.js">
-    <link rel="modulepreload" href="/Li6Daily/assets/chunks/timeline-definition-24CTP7MA.BPcmomje.js">
-    <link rel="modulepreload" href="/Li6Daily/assets/chunks/mindmap-definition-YA3MSWOX.Dv0lq6XJ.js">
-    <link rel="modulepreload" href="/Li6Daily/assets/chunks/kanban-definition-UXKFOSKX.zr9s0lXM.js">
-    <link rel="modulepreload" href="/Li6Daily/assets/chunks/sankeyDiagram-P5KCCOFB.CdRXL-sy.js">
-    <link rel="modulepreload" href="/Li6Daily/assets/chunks/diagram-Z3DM3KII.C00DMpBZ.js">
-    <link rel="modulepreload" href="/Li6Daily/assets/chunks/diagram-UQ7AKVKN.DNd_alkv.js">
-    <link rel="modulepreload" href="/Li6Daily/assets/chunks/blockDiagram-I7D4REHJ.DztkptEi.js">
-    <link rel="modulepreload" href="/Li6Daily/assets/chunks/diagram-S7CK7UJ4.BH79zYWQ.js">
-    <link rel="modulepreload" href="/Li6Daily/assets/chunks/architectureDiagram-5GKGNRK7.DKUJiuHj.js">
-    <link rel="modulepreload" href="/Li6Daily/assets/chunks/diagram-VSXAHHWV.BTFVx8nD.js">
-    <link rel="modulepreload" href="/Li6Daily/assets/chunks/ishikawaDiagram-5VMMS53U.DF7qR4l8.js">
-    <link rel="modulepreload" href="/Li6Daily/assets/chunks/vennDiagram-4TSXK5OY.QwMD-ok-.js">
-    <link rel="modulepreload" href="/Li6Daily/assets/chunks/diagram-VX7I27RA.2jngZKnY.js">
-    <link rel="modulepreload" href="/Li6Daily/assets/chunks/wardleyDiagram-VM6X3IG4.DAk46BNx.js">
-    <link rel="modulepreload" href="/Li6Daily/assets/chunks/cynefinDiagram-5FMLGOSQ.DzV2TSd0.js">
-    <link rel="modulepreload" href="/Li6Daily/assets/chunks/railroadDiagram-O6MQD6OU.CX8G515V.js">
-    <link rel="modulepreload" href="/Li6Daily/assets/chunks/ebnfDiagram-PWID7BFC.BIrV3d2k.js">
-    <link rel="modulepreload" href="/Li6Daily/assets/chunks/abnfDiagram-VCTEODGH.BtSWfAHx.js">
-    <link rel="modulepreload" href="/Li6Daily/assets/chunks/pegDiagram-XKGWAZYB.D-Gwc7wq.js">
+    <link rel="modulepreload" href="/Li6Daily/assets/chunks/sizeCapture-INFHLROL.CJt-RGRm.js">
+    <link rel="modulepreload" href="/Li6Daily/assets/chunks/dagre-GXQ25YYZ.BcZwZmaP.js">
+    <link rel="modulepreload" href="/Li6Daily/assets/chunks/swimlanes-42K2YHIH.DbRBP8aZ.js">
+    <link rel="modulepreload" href="/Li6Daily/assets/chunks/cose-bilkent-JH36ORCC.BDPDOO4f.js">
+    <link rel="modulepreload" href="/Li6Daily/assets/chunks/c4Diagram-7LVT6UL2._k2mm9wv.js">
+    <link rel="modulepreload" href="/Li6Daily/assets/chunks/flowDiagram-HODETNUW.LIiyVZLi.js">
+    <link rel="modulepreload" href="/Li6Daily/assets/chunks/swimlanesDiagram-VR7AAH4N.BxMZRSNY.js">
+    <link rel="modulepreload" href="/Li6Daily/assets/chunks/erDiagram-RLTQ6QDP.xKJVApA0.js">
+    <link rel="modulepreload" href="/Li6Daily/assets/chunks/gitGraphDiagram-WWUBYQGX.ClCEspoz.js">
+    <link rel="modulepreload" href="/Li6Daily/assets/chunks/ganttDiagram-EL5Y4UJY.BTUlfoty.js">
+    <link rel="modulepreload" href="/Li6Daily/assets/chunks/infoDiagram-27XIBGKW.CuOE2sU_.js">
+    <link rel="modulepreload" href="/Li6Daily/assets/chunks/pieDiagram-E7YTZNPT.Bd9EQmSM.js">
+    <link rel="modulepreload" href="/Li6Daily/assets/chunks/quadrantDiagram-AXDQQJYC.BjcINZyW.js">
+    <link rel="modulepreload" href="/Li6Daily/assets/chunks/xychartDiagram-S5SC5T6Z.Cvgh710g.js">
+    <link rel="modulepreload" href="/Li6Daily/assets/chunks/requirementDiagram-BXWQKSXE.D6r44HOo.js">
+    <link rel="modulepreload" href="/Li6Daily/assets/chunks/sequenceDiagram-WJ2MYXX4.CaH6b-wC.js">
+    <link rel="modulepreload" href="/Li6Daily/assets/chunks/classDiagram-ZZMXUADV.C-RM0UVK.js">
+    <link rel="modulepreload" href="/Li6Daily/assets/chunks/classDiagram-v2-VYDZK3BY.BVxlyog9.js">
+    <link rel="modulepreload" href="/Li6Daily/assets/chunks/stateDiagram-D77RDMKH.CKg-0aNo.js">
+    <link rel="modulepreload" href="/Li6Daily/assets/chunks/stateDiagram-v2-MP3YSRHH.CbKfhTUy.js">
+    <link rel="modulepreload" href="/Li6Daily/assets/chunks/journeyDiagram-3NMN7TZE.CIymq76u.js">
+    <link rel="modulepreload" href="/Li6Daily/assets/chunks/timeline-definition-24CTP7MA.BVXvqlt_.js">
+    <link rel="modulepreload" href="/Li6Daily/assets/chunks/mindmap-definition-YA3MSWOX.Ch-4A4-9.js">
+    <link rel="modulepreload" href="/Li6Daily/assets/chunks/kanban-definition-UXKFOSKX.MFIkf_xV.js">
+    <link rel="modulepreload" href="/Li6Daily/assets/chunks/sankeyDiagram-P5KCCOFB.DGgZ4OVu.js">
+    <link rel="modulepreload" href="/Li6Daily/assets/chunks/diagram-Z3DM3KII.Dm0S0GBb.js">
+    <link rel="modulepreload" href="/Li6Daily/assets/chunks/diagram-UQ7AKVKN.DAMbHD7S.js">
+    <link rel="modulepreload" href="/Li6Daily/assets/chunks/blockDiagram-I7D4REHJ.ME8M308M.js">
+    <link rel="modulepreload" href="/Li6Daily/assets/chunks/diagram-S7CK7UJ4.CHzxK4Ky.js">
+    <link rel="modulepreload" href="/Li6Daily/assets/chunks/architectureDiagram-5GKGNRK7.BqOHeEgH.js">
+    <link rel="modulepreload" href="/Li6Daily/assets/chunks/diagram-VSXAHHWV.BWBHAIeh.js">
+    <link rel="modulepreload" href="/Li6Daily/assets/chunks/ishikawaDiagram-5VMMS53U.BFna5W2K.js">
+    <link rel="modulepreload" href="/Li6Daily/assets/chunks/vennDiagram-4TSXK5OY.Dvz7sv2f.js">
+    <link rel="modulepreload" href="/Li6Daily/assets/chunks/diagram-VX7I27RA.B0GVtGYI.js">
+    <link rel="modulepreload" href="/Li6Daily/assets/chunks/wardleyDiagram-VM6X3IG4.CCVSsQcs.js">
+    <link rel="modulepreload" href="/Li6Daily/assets/chunks/cynefinDiagram-5FMLGOSQ.COj_mlUs.js">
+    <link rel="modulepreload" href="/Li6Daily/assets/chunks/railroadDiagram-O6MQD6OU.B2K8HVDe.js">
+    <link rel="modulepreload" href="/Li6Daily/assets/chunks/ebnfDiagram-PWID7BFC.BmF0LFph.js">
+    <link rel="modulepreload" href="/Li6Daily/assets/chunks/abnfDiagram-VCTEODGH.CMUs6RZ2.js">
+    <link rel="modulepreload" href="/Li6Daily/assets/chunks/pegDiagram-XKGWAZYB.WwHYUhQ0.js">
     <link rel="modulepreload" href="/Li6Daily/assets/chunks/virtual_mermaid-config.CAIcqy2l.js">
-    <link rel="modulepreload" href="/Li6Daily/assets/Linux_性能优化实战_IO性能.md.7AdaX8BG.lean.js">
+    <link rel="modulepreload" href="/Li6Daily/assets/Linux_性能优化实战_IO性能.md.8pK08NC6.lean.js">
     <link rel="icon" href="/Li6Daily/favicon.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
