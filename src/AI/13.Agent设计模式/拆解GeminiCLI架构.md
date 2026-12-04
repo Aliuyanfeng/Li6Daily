@@ -443,6 +443,6 @@ FULL → PARTIAL → SUMMARY → EXCLUDED 四档，每一步可逆。一刀切�
 > - 同系列：[Codex CLI](./拆解CodexCLI架构.md) / [OpenCode](./拆解OpenCode架构.md) / [Pi](./拆解PiAgent架构.md)
 > - 更早的三篇：[ZCode](./拆解ZCode架构实现.md) / [DeepSeek Harness](./拆解DeepSeekHarness架构.md) / [MiniMax Code](./拆解MiniMaxCode架构.md)
 > - 横评与理论：[Harness Engineering：十一系统源码研究（译文）](./HarnessEngineering论文翻译.md)
-> - 设计模式层：[构建高效的 AI 智能体](./构建高效的AI智能体.md)
+> - 设计模式层：[构建高效的 AI 智能体](../../Anthropic/构建高效的AI智能体.md)
 >
 > **来源说明**：包结构与依赖方向、`GeminiClient`/`GeminiChat`/`ContentGenerator`/`ToolRegistry`/`CoreToolScheduler`/`PolicyEngine`/`MessageBus` 的职责、初始化顺序、`Validating→Executing→Completed/Errored` 状态机、`ApprovalMode` 四档、`SandboxPolicyManager`、`isTrustedFolder()`、三平台沙箱、`PromptProvider` + `snippets.ts`、三级 `GEMINI.md`、`ChatCompressionService`（50%/30%）、`ContextManager` 与四档压缩级别、`AgentRegistry` 与 A2A，取自官方架构文档与 `packages/core`、`packages/cli`、`packages/a2a-server` 的公开源码导览；生命周期钩子数量、`wait_for_previous` 并发旋钮、`edit` 的 LLM 修复子调用、记忆治理转向、A2A 采用率，交叉验证自 arXiv 2609.00006。基准版本 v0.50.0，实现随版本演进。

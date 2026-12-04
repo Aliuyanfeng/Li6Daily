@@ -1,6 +1,7 @@
 export default [
   // { text: "Home", link: "/" },
   { text: "AI", link: "/AI/index.md", activeMatch: "/AI/" },
+  { text: "Anthropic", link: "/Anthropic/index.md", activeMatch: "/Anthropic/" },
   { text: "Linux", link: "/Linux/基础知识.md", activeMatch: "/Linux/" },
   { text: "Golang", link: "/Golang/01.基础环境.md", activeMatch: "/Golang/" },
   { text: "Python", link: "/Python/psycopg2.md", activeMatch: "/Python/" },

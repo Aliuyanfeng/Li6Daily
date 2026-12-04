@@ -13,7 +13,7 @@ categories:
 >
 > 为什么值得单独拆：上一篇 [拆解 MiniMax Code](./拆解MiniMaxCode架构.md) 里那个"不自己实现 `runAgentLoop()`"的决定，答案就在本文。**MiniMax Code 的循环、模型协议、终端渲染，全都是 Pi 的。** 同时 OpenClaw 也把 Pi 当 SDK 嵌进自己的网关。一个不到千行的循环，被两个成规模的 Agent 产品当底座——这本身是个值得研究的信号。
 >
-> 阅读前提：写过至少一个"调模型 → 跑工具 → 再调模型"的循环。没有的话先看 [构建高效的 AI 智能体](./构建高效的AI智能体.md)。
+> 阅读前提：写过至少一个"调模型 → 跑工具 → 再调模型"的循环。没有的话先看 [构建高效的 AI 智能体](../../Anthropic/构建高效的AI智能体.md)。
 
 ## 一、先看结论：Pi 的五条约束
 
@@ -845,7 +845,7 @@ Overlay 通过 `ui.showOverlay(component, { anchor, width, height })` 挂载，�
 > - 消费者视角：[拆解 MiniMax Code：把 Agent 循环外包出去的 Harness](./拆解MiniMaxCode架构.md)
 > - 同系列拆解：[拆解 ZCode：一个生产级 Coding Agent Harness 的架构实现](./拆解ZCode架构实现.md)
 > - 同系列拆解：[拆解 DeepSeek Harness：把 Agent 拆成一棵可替换的插件树](./拆解DeepSeekHarness架构.md)
-> - 设计模式层：[构建高效的 AI 智能体](./构建高效的AI智能体.md)
+> - 设计模式层：[构建高效的 AI 智能体](../../Anthropic/构建高效的AI智能体.md)
 > - 从零手写最小 agent：[从能调到能上线](../12.Agent工程化/Agent工程化六周实战.md)
 >
 > **来源说明**：本文引用的包结构、文件名、类型签名与常量，取自 Pi 官方文档（`how-pi-works`、`sdk`、`sessions`、`extensions`）与源码导览章节（`source/architecture`、`source/minimal-agent`、`source/input-to-llm`、`source/models-runtime`、`source/compaction-and-branches`），以及 `packages/agent/src/agent-loop.ts`、`packages/agent/src/agent.ts`、`packages/coding-agent/src/core/agent-session.ts`、`packages/coding-agent/src/core/compaction/compaction.ts`、`packages/ai/src/models.ts` 等位置，基准版本 v0.85.1。文中的 `runLoop` 代码块是文档给出的简化骨架，非逐字源码。实现可能随版本演进。

@@ -13,7 +13,7 @@ categories:
 >
 > 与姊妹篇的关系：[拆解 ZCode](./拆解ZCode架构实现.md) 讲的是"用一份极严格的规范约束改动"，[拆解 DeepSeek Harness](./拆解DeepSeekHarness架构.md) 讲的是"把一切做成可替换插件"。MiniMax Code 给出的是第三种答案：**把最难的 Agent 循环直接外包给一个开源框架，自己只做装配、约束和收口。**
 >
-> 阅读前提：知道 Agent Loop 的基本形态（请求 → 工具调用 → 再请求）。不熟的话先看 [构建高效的 AI 智能体](./构建高效的AI智能体.md)。
+> 阅读前提：知道 Agent Loop 的基本形态（请求 → 工具调用 → 再请求）。不熟的话先看 [构建高效的 AI 智能体](../../Anthropic/构建高效的AI智能体.md)。
 
 ## 一、先给结论：七条架构决策
 
@@ -558,8 +558,8 @@ token 估算全部高估、切点找不到就放弃压缩、压缩失败就跳�
 >
 > - 同类型拆解：[拆解 ZCode：一个生产级 Coding Agent Harness 的架构实现](./拆解ZCode架构实现.md)
 > - 同类型拆解：[拆解 DeepSeek Harness：把 Agent 拆成一棵可替换的插件树](./拆解DeepSeekHarness架构.md)
-> - 设计模式层：[构建高效的 AI 智能体](./构建高效的AI智能体.md)
-> - 长期运行的服务化：[用稳定的接口扩展托管智能体](./用稳定的接口扩展托管智能体.md)
+> - 设计模式层：[构建高效的 AI 智能体](../../Anthropic/构建高效的AI智能体.md)
+> - 长期运行的服务化：[用稳定的接口扩展托管智能体](../../Anthropic/用稳定的接口扩展托管智能体.md)
 > - 从零手写最小 agent：[从能调到能上线](../12.Agent工程化/Agent工程化六周实战.md)
 >
 > **来源说明**：本文引用的包结构、文件名、类型名与常量，取自 `MiniMax-AI/minimax-code` 公开仓库的 `docs/architecture.md`、`pnpm-workspace.yaml`、`AGENTS.md`，以及 `packages/local-runtime-v2/`、`packages/agent-core/`、`packages/agent-modules/`、`third_party/pi-mono/`、`third_party/sandbox-runtime/` 下的源码位置。版本对应 v0.4.12，实现可能随版本演进。桌面客户端、企业云沙箱执行器与内部 IDL 生成链路未开源，本文不涉及。

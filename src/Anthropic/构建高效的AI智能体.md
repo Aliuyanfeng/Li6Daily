@@ -1,10 +1,12 @@
 ---
 date: 2026-10-22 10:00:00
-title: 构建高效的 AI 智能体（Anthropic 官方文章翻译）
+title: 构建高效的 AI 智能体
 permalink: /pages/bea001
 categories:
-  - AI
-  - Agent设计模式
+  - Anthropic
+source: https://www.anthropic.com/engineering/building-effective-agents
+sourceTitle: Building effective agents
+sourceSlug: building-effective-agents
 ---
 
 > **译文说明**
