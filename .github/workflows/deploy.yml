@@ -24,7 +24,9 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - run: npm install --frozen-lockfile
+      # 使用 npm ci 严格按 lock 文件安装：lock 与 package.json 不同步时直接失败，
+      # 而不是像 npm install 那样静默修正依赖树（那会掩盖锁文件漂移，导致 Cloudflare 构建失败）
+      - run: npm ci
 
       - name: Build
         run: npm run docs:build
