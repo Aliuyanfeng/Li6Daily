@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en-US" dir="ltr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>借助 Claude 3.5 Sonnet 提升 SWE-bench Verified 的标准 | Li6Daily</title>
+    <meta name="description" content="个人技术博客，记录学习和工作中的点滴。">
+    <meta name="generator" content="VitePress v1.6.4">
+    <link rel="preload stylesheet" href="/Li6Daily/assets/style.BGYZFe-a.css" as="style">
+    <link rel="preload stylesheet" href="/Li6Daily/vp-icons.css" as="style">
+    <script type="module" src="/Li6Daily/assets/chunks/metadata.9c561e9b.js"></script>
+    <script type="module" src="/Li6Daily/assets/app.DJRbIbCJ.js"></script>
+    <link rel="preload" href="/Li6Daily/assets/inter-roman-latin.Di8DUHzh.woff2" as="font" type="font/woff2" crossorigin="">
+    <link rel="modulepreload" href="/Li6Daily/assets/chunks/framework.CaDkr8lr.js">
+    <link rel="modulepreload" href="/Li6Daily/assets/chunks/theme.y6F1XP89.js">
+    <link rel="modulepreload" href="/Li6Daily/assets/chunks/katex.C5jXJg4s.js">
+    <link rel="modulepreload" href="/Li6Daily/assets/chunks/sizeCapture-INFHLROL.CQDUiGFM.js">
+    <link rel="modulepreload" href="/Li6Daily/assets/chunks/dagre-GXQ25YYZ.DZKuKHDv.js">
+    <link rel="modulepreload" href="/Li6Daily/assets/chunks/swimlanes-42K2YHIH.DWuOi06e.js">
+    <link rel="modulepreload" href="/Li6Daily/assets/chunks/cose-bilkent-JH36ORCC.B8D5nycX.js">
+    <link rel="modulepreload" href="/Li6Daily/assets/chunks/c4Diagram-7LVT6UL2.DYoyxiYm.js">
+    <link rel="modulepreload" href="/Li6Daily/assets/chunks/flowDiagram-HODETNUW.DRRhK0pi.js">
+    <link rel="modulepreload" href="/Li6Daily/assets/chunks/swimlanesDiagram-VR7AAH4N.DPoHvvCt.js">
+    <link rel="modulepreload" href="/Li6Daily/assets/chunks/erDiagram-RLTQ6QDP.CSivMI_y.js">
+    <link rel="modulepreload" href="/Li6Daily/assets/chunks/gitGraphDiagram-WWUBYQGX.CT_lOMKe.js">
+    <link rel="modulepreload" href="/Li6Daily/assets/chunks/ganttDiagram-EL5Y4UJY.8cDyUAPj.js">
+    <link rel="modulepreload" href="/Li6Daily/assets/chunks/infoDiagram-27XIBGKW.DMNOmL2E.js">
+    <link rel="modulepreload" href="/Li6Daily/assets/chunks/pieDiagram-E7YTZNPT.BPtJBjyz.js">
+    <link rel="modulepreload" href="/Li6Daily/assets/chunks/quadrantDiagram-AXDQQJYC.mETLVFJ6.js">
+    <link rel="modulepreload" href="/Li6Daily/assets/chunks/xychartDiagram-S5SC5T6Z.He8B8cQK.js">
+    <link rel="modulepreload" href="/Li6Daily/assets/chunks/requirementDiagram-BXWQKSXE.C2At5ll-.js">
+    <link rel="modulepreload" href="/Li6Daily/assets/chunks/sequenceDiagram-WJ2MYXX4.C6W9uUxQ.js">
+    <link rel="modulepreload" href="/Li6Daily/assets/chunks/classDiagram-ZZMXUADV.7g4XtK0K.js">
+    <link rel="modulepreload" href="/Li6Daily/assets/chunks/classDiagram-v2-VYDZK3BY.Bc6Rv1Pw.js">
+    <link rel="modulepreload" href="/Li6Daily/assets/chunks/stateDiagram-D77RDMKH.Dhp7insX.js">
+    <link rel="modulepreload" href="/Li6Daily/assets/chunks/stateDiagram-v2-MP3YSRHH.fPtttDmX.js">
+    <link rel="modulepreload" href="/Li6Daily/assets/chunks/journeyDiagram-3NMN7TZE.DAHf1AhN.js">
+    <link rel="modulepreload" href="/Li6Daily/assets/chunks/timeline-definition-24CTP7MA.Ba_H_Zwx.js">
+    <link rel="modulepreload" href="/Li6Daily/assets/chunks/mindmap-definition-YA3MSWOX.DG4Ym_KV.js">
+    <link rel="modulepreload" href="/Li6Daily/assets/chunks/kanban-definition-UXKFOSKX.YTQkrjkx.js">
+    <link rel="modulepreload" href="/Li6Daily/assets/chunks/sankeyDiagram-P5KCCOFB.CVkO9fMs.js">
+    <link rel="modulepreload" href="/Li6Daily/assets/chunks/diagram-Z3DM3KII.DfV7NAJX.js">
+    <link rel="modulepreload" href="/Li6Daily/assets/chunks/diagram-UQ7AKVKN.DD0RpZ5b.js">
+    <link rel="modulepreload" href="/Li6Daily/assets/chunks/blockDiagram-I7D4REHJ._2wBeCBM.js">
+    <link rel="modulepreload" href="/Li6Daily/assets/chunks/diagram-S7CK7UJ4.Bgr3eNWt.js">
+    <link rel="modulepreload" href="/Li6Daily/assets/chunks/architectureDiagram-5GKGNRK7.BYUUTaUY.js">
+    <link rel="modulepreload" href="/Li6Daily/assets/chunks/diagram-VSXAHHWV.CB0gMX_2.js">
+    <link rel="modulepreload" href="/Li6Daily/assets/chunks/ishikawaDiagram-5VMMS53U.Bk-nrUGX.js">
+    <link rel="modulepreload" href="/Li6Daily/assets/chunks/vennDiagram-4TSXK5OY.ARGsoZzq.js">
+    <link rel="modulepreload" href="/Li6Daily/assets/chunks/diagram-VX7I27RA.DqCIhvQt.js">
+    <link rel="modulepreload" href="/Li6Daily/assets/chunks/wardleyDiagram-VM6X3IG4.DsW5Mlx-.js">
+    <link rel="modulepreload" href="/Li6Daily/assets/chunks/cynefinDiagram-5FMLGOSQ.oMphaiGR.js">
+    <link rel="modulepreload" href="/Li6Daily/assets/chunks/railroadDiagram-O6MQD6OU.CeBADG0i.js">
+    <link rel="modulepreload" href="/Li6Daily/assets/chunks/ebnfDiagram-PWID7BFC.BXFxdKc5.js">
+    <link rel="modulepreload" href="/Li6Daily/assets/chunks/abnfDiagram-VCTEODGH.DsZqpPf0.js">
+    <link rel="modulepreload" href="/Li6Daily/assets/chunks/pegDiagram-XKGWAZYB.Bn2MhPjY.js">
+    <link rel="modulepreload" href="/Li6Daily/assets/chunks/virtual_mermaid-config.CAIcqy2l.js">
+    <link rel="modulepreload" href="/Li6Daily/assets/Anthropic_02.swe-bench-sonnet.md.DxuOLa4U.lean.js">
+    <link rel="icon" href="/Li6Daily/favicon.png">
+    <script id="check-dark-mode">(()=>{const e=localStorage.getItem("vitepress-theme-appearance")||"auto",a=window.matchMedia("(prefers-color-scheme: dark)").matches;(!e||e==="auto"?a:e==="dark")&&document.documentElement.classList.add("dark")})();</script>
+    <script id="check-mac-os">document.documentElement.classList.toggle("mac",/Mac|iPhone|iPod|iPad/i.test(navigator.platform));</script>
+  </head>
+  <body><!--teleport start anchor--><div style="display:none;" class="tk-spotlight-hover tk-spotlight-hover__aside" aria-hidden="true" focusable="false"></div><!--teleport anchor-->
+    <div id="app"><!--[--><!--v-if--><!--v-if--><!--v-if--><!--[--><!--v-if--><!----><!--v-if--><div class="tk-right-bottom-button tk-wallpaper-outside flx-column"><!--[--><!--]--><div title="返回顶部" class="tk-right-bottom-button__button back-top" style="--tk-progress:0;display:none;" role="button" aria-label="返回顶部" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"><span class="content">0</span></div><div title="前往评论" class="tk-right-bottom-button__button" role="button" aria-label="前往评论" style="display:none;"><i class="tk-icon" style="--icon-color-hover:var(--tk-theme-color);" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+    <path
+      fill="currentColor"
+      d="M273.536 736H800a64 64 0 0 0 64-64V256a64 64 0 0 0-64-64H224a64 64 0 0 0-64 64v570.88zM296 800 147.968 918.4A32 32 0 0 1 96 893.44V256a128 128 0 0 1 128-128h576a128 128 0 0 1 128 128v416a128 128 0 0 1-128 128z"
+    ></path>
+    <path
+      fill="currentColor"
+      d="M512 499.2a51.2 51.2 0 1 1 0-102.4 51.2 51.2 0 0 1 0 102.4zm192 0a51.2 51.2 0 1 1 0-102.4 51.2 51.2 0 0 1 0 102.4zm-384 0a51.2 51.2 0 1 1 0-102.4 51.2 51.2 0 0 1 0 102.4z"
+    ></path>
+  </svg></i></div><!--v-if--><!--[--><!--]--></div><!--]--><div class="Layout tk-layout has-sidebar-trigger" data-v-9a104c51><!--[--><!--]--><!--[--><span tabindex="-1" data-v-0b0ada53></span><a href="#VPContent" class="VPSkipLink visually-hidden" data-v-0b0ada53>Skip to content</a><!--]--><!----><header class="VPNav" data-v-9a104c51 data-v-ae24b3ad><div class="VPNavBar" data-v-ae24b3ad data-v-6aa21345><div class="wrapper" data-v-6aa21345><div class="container" data-v-6aa21345><div class="title" data-v-6aa21345><div class="VPNavBarTitle has-sidebar" data-v-6aa21345 data-v-1168a8e4><a class="title" href="/Li6Daily/" data-v-1168a8e4><!--[--><!--]--><!----><span data-v-1168a8e4>Li6Daily</span><!--[--><!--]--></a></div></div><div class="content" data-v-6aa21345><div class="content-body" data-v-6aa21345><!--[--><!--]--><div class="VPNavBarSearch search" data-v-6aa21345><!--[--><!----><div id="local-search"><button type="button" class="DocSearch DocSearch-Button" aria-label="查找"><span class="DocSearch-Button-Container"><span class="vp-icon DocSearch-Search-Icon"></span><span class="DocSearch-Button-Placeholder">查找</span></span><span class="DocSearch-Button-Keys"><kbd class="DocSearch-Button-Key"></kbd><kbd class="DocSearch-Button-Key">K</kbd></span></button></div><!--]--></div><nav aria-labelledby="main-nav-aria-label" class="VPNavBarMenu menu" data-v-6aa21345 data-v-dc692963><span id="main-nav-aria-label" class="visually-hidden" data-v-dc692963> Main Navigation </span><!--[--><!--[--><a class="VPLink link VPNavBarMenuLink" href="/Li6Daily/AI/index" tabindex="0" data-v-dc692963 data-v-e56f3d57><!--[--><span data-v-e56f3d57>AI</span><!--]--></a><!--]--><!--[--><a class="VPLink link VPNavBarMenuLink active" href="/Li6Daily/Anthropic/index" tabindex="0" data-v-dc692963 data-v-e56f3d57><!--[--><span data-v-e56f3d57>Anthropic</span><!--]--></a><!--]--><!--[--><a class="VPLink link VPNavBarMenuLink" href="/Li6Daily/Linux/%E5%9F%BA%E7%A1%80%E7%9F%A5%E8%AF%86" tabindex="0" data-v-dc692963 data-v-e56f3d57><!--[--><span data-v-e56f3d57>Linux</span><!--]--></a><!--]--><!--[--><a class="VPLink link VPNavBarMenuLink" href="/Li6Daily/Golang/01.%E5%9F%BA%E7%A1%80%E7%8E%AF%E5%A2%83" tabindex="0" data-v-dc692963 data-v-e56f3d57><!--[--><span data-v-e56f3d57>Golang</span><!--]--></a><!--]--><!--[--><a class="VPLink link VPNavBarMenuLink" href="/Li6Daily/Python/psycopg2" tabindex="0" data-v-dc692963 data-v-e56f3d57><!--[--><span data-v-e56f3d57>Python</span><!--]--></a><!--]--><!--[--><a class="VPLink link VPNavBarMenuLink" href="/Li6Daily/Protocol/index" tabindex="0" data-v-dc692963 data-v-e56f3d57><!--[--><span data-v-e56f3d57>Protocol</span><!--]--></a><!--]--><!--[--><a class="VPLink link VPNavBarMenuLink" href="/Li6Daily/OCR/%E8%AE%A4%E8%AF%86OCR" tabindex="0" data-v-dc692963 data-v-e56f3d57><!--[--><span data-v-e56f3d57>OCR</span><!--]--></a><!--]--><!--[--><a class="VPLink link VPNavBarMenuLink" href="/Li6Daily/PenTest/01.%E4%BA%86%E8%A7%A3PT" tabindex="0" data-v-dc692963 data-v-e56f3d57><!--[--><span data-v-e56f3d57>PenTest</span><!--]--></a><!--]--><!--[--><a class="VPLink link VPNavBarMenuLink" href="/Li6Daily/Other/Supervisor" tabindex="0" data-v-dc692963 data-v-e56f3d57><!--[--><span data-v-e56f3d57>Other</span><!--]--></a><!--]--><!--[--><div class="VPFlyout VPNavBarMenuGroup" data-v-dc692963 data-v-cf11d7a2><button type="button" class="button" aria-haspopup="true" aria-expanded="false" data-v-cf11d7a2><span class="text" data-v-cf11d7a2><!----><span data-v-cf11d7a2>Travel</span><span class="vpi-chevron-down text-icon" data-v-cf11d7a2></span></span></button><div class="menu" data-v-cf11d7a2><div class="VPMenu" data-v-cf11d7a2 data-v-b98bc113><div class="items" data-v-b98bc113><!--[--><!--[--><div class="VPMenuLink" data-v-b98bc113 data-v-35975db6><a class="VPLink link vp-external-link-icon" href="/Li6Daily/20261001.html" target="_blank" rel="noreferrer" data-v-35975db6><!--[--><span data-v-35975db6>大兴安岭小环线</span><!--]--></a></div><!--]--><!--]--></div><!--[--><!--]--></div></div></div><!--]--><!--[--><div class="VPFlyout VPNavBarMenuGroup" data-v-dc692963 data-v-cf11d7a2><button type="button" class="button" aria-haspopup="true" aria-expanded="false" data-v-cf11d7a2><span class="text" data-v-cf11d7a2><!----><span data-v-cf11d7a2>More</span><span class="vpi-chevron-down text-icon" data-v-cf11d7a2></span></span></button><div class="menu" data-v-cf11d7a2><div class="VPMenu" data-v-cf11d7a2 data-v-b98bc113><div class="items" data-v-b98bc113><!--[--><!--[--><div class="VPMenuGroup" data-v-b98bc113 data-v-69e747b5><p class="title" data-v-69e747b5>本站</p><!--[--><!--[--><div class="VPMenuLink" data-v-69e747b5 data-v-35975db6><a class="VPLink link" href="/Li6Daily/categories/" data-v-35975db6><!--[--><span data-v-35975db6>分类</span><!--]--></a></div><!--]--><!--[--><div class="VPMenuLink" data-v-69e747b5 data-v-35975db6><a class="VPLink link" href="/Li6Daily/tags/" data-v-35975db6><!--[--><span data-v-35975db6>标签</span><!--]--></a></div><!--]--><!--[--><div class="VPMenuLink" data-v-69e747b5 data-v-35975db6><a class="VPLink link" href="/Li6Daily/archives/" data-v-35975db6><!--[--><span data-v-35975db6>归档</span><!--]--></a></div><!--]--><!--[--><div class="VPMenuLink" data-v-69e747b5 data-v-35975db6><a class="VPLink link" href="/Li6Daily/articleOverview/" data-v-35975db6><!--[--><span data-v-35975db6>清单</span><!--]--></a></div><!--]--><!--]--></div><!--]--><!--]--></div><!--[--><!--]--></div></div></div><!--]--><!--]--></nav><!----><div class="VPNavBarAppearance appearance" data-v-6aa21345 data-v-6c893767><button class="VPSwitch VPSwitchAppearance" type="button" role="switch" title aria-checked="false" data-v-6c893767 data-v-5337faa4 data-v-1d5665e3><span class="check" data-v-1d5665e3><span class="icon" data-v-1d5665e3><!--[--><span class="vpi-sun sun" data-v-5337faa4></span><span class="vpi-moon moon" data-v-5337faa4></span><!--]--></span></span></button></div><!----><div class="VPFlyout VPNavBarExtra extra" data-v-6aa21345 data-v-bb2aa2f0 data-v-cf11d7a2><button type="button" class="button" aria-haspopup="true" aria-expanded="false" aria-label="extra navigation" data-v-cf11d7a2><span class="vpi-more-horizontal icon" data-v-cf11d7a2></span></button><div class="menu" data-v-cf11d7a2><div class="VPMenu" data-v-cf11d7a2 data-v-b98bc113><!----><!--[--><!--[--><!----><div class="group" data-v-bb2aa2f0><div class="item appearance" data-v-bb2aa2f0><p class="label" data-v-bb2aa2f0>Appearance</p><div class="appearance-action" data-v-bb2aa2f0><button class="VPSwitch VPSwitchAppearance" type="button" role="switch" title aria-checked="false" data-v-bb2aa2f0 data-v-5337faa4 data-v-1d5665e3><span class="check" data-v-1d5665e3><span class="icon" data-v-1d5665e3><!--[--><span class="vpi-sun sun" data-v-5337faa4></span><span class="vpi-moon moon" data-v-5337faa4></span><!--]--></span></span></button></div></div></div><!----><!--]--><!--]--></div></div></div><!--[--><!--[--><!--[--><!--[--><!--]--><!--[--><!--[--><div class="tk-theme-enhance flx-align-center"><!--[--><i class="tk-icon" style="--icon-size:20px;--icon-color-hover:var(--tk-theme-color);"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+    <path
+      fill="currentColor"
+      d="m512 863.36 384-54.848v-638.72L525.568 222.72a96 96 0 0 1-27.136 0L128 169.792v638.72zM137.024 106.432l370.432 52.928a32 32 0 0 0 9.088 0l370.432-52.928A64 64 0 0 1 960 169.792v638.72a64 64 0 0 1-54.976 63.36l-388.48 55.488a32 32 0 0 1-9.088 0l-388.48-55.488A64 64 0 0 1 64 808.512v-638.72a64 64 0 0 1 73.024-63.36z"
+    ></path>
+    <path fill="currentColor" d="M480 192h64v704h-64z"></path>
+  </svg></i><!--]--></div><!--teleport start--><!--teleport end--><!--]--><!--v-if--><!--]--><!--]--><!--]--><!--]--><button type="button" class="VPNavBarHamburger hamburger" aria-label="mobile navigation" aria-expanded="false" aria-controls="VPNavScreen" data-v-6aa21345 data-v-e5dd9c1c><span class="container" data-v-e5dd9c1c><span class="top" data-v-e5dd9c1c></span><span class="middle" data-v-e5dd9c1c></span><span class="bottom" data-v-e5dd9c1c></span></span></button></div></div></div></div><div class="divider" data-v-6aa21345><div class="divider-line" data-v-6aa21345></div></div></div><!----></header><div class="VPLocalNav has-sidebar empty" data-v-9a104c51 data-v-a6f0e41e><div class="container" data-v-a6f0e41e><button class="menu" aria-expanded="false" aria-controls="VPSidebarNav" data-v-a6f0e41e><span class="vpi-align-left menu-icon" data-v-a6f0e41e></span><span class="menu-text" data-v-a6f0e41e>Menu</span></button><div class="VPLocalNavOutlineDropdown" style="--vp-vh:0px;" data-v-a6f0e41e data-v-8a42e2b4><button data-v-8a42e2b4>Return to top</button><!----></div></div></div><aside class="VPSidebar" data-v-9a104c51 data-v-319d5ca6><div class="curtain" data-v-319d5ca6></div><nav class="nav" id="VPSidebarNav" aria-labelledby="sidebar-aria-label" tabindex="-1" data-v-319d5ca6><span class="visually-hidden" id="sidebar-aria-label" data-v-319d5ca6> Sidebar Navigation </span><!--[--><!--[--><!--v-if--><!--]--><!--]--><!--[--><div class="no-transition group" data-v-c40bc020><section class="VPSidebarItem level-0 collapsible has-active" data-v-c40bc020 data-v-b3fd67f8><!----><div class="items" data-v-b3fd67f8><!--[--><div class="VPSidebarItem level-1 collapsible is-link" data-v-b3fd67f8><div class="item" data-v-b3fd67f8><div class="indicator" data-v-b3fd67f8></div><a class="VPLink link link" href="/Li6Daily/Anthropic/01.%E6%9E%84%E5%BB%BA%E9%AB%98%E6%95%88%E7%9A%84AI%E6%99%BA%E8%83%BD%E4%BD%93" data-v-b3fd67f8><!--[--><p class="text" data-v-b3fd67f8>构建高效的 AI 智能体</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 collapsible is-link" data-v-b3fd67f8><div class="item" data-v-b3fd67f8><div class="indicator" data-v-b3fd67f8></div><a class="VPLink link link" href="/Li6Daily/Anthropic/02.swe-bench-sonnet" data-v-b3fd67f8><!--[--><p class="text" data-v-b3fd67f8>借助 Claude 3.5 Sonnet 提升 SWE-bench Verified 的标准</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 collapsible is-link" data-v-b3fd67f8><div class="item" data-v-b3fd67f8><div class="indicator" data-v-b3fd67f8></div><a class="VPLink link link" href="/Li6Daily/Anthropic/03.multi-agent-research-system" data-v-b3fd67f8><!--[--><p class="text" data-v-b3fd67f8>我们如何构建多智能体研究系统</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 collapsible is-link" data-v-b3fd67f8><div class="item" data-v-b3fd67f8><div class="indicator" data-v-b3fd67f8></div><a class="VPLink link link" href="/Li6Daily/Anthropic/04.writing-tools-for-agents" data-v-b3fd67f8><!--[--><p class="text" data-v-b3fd67f8>为智能体编写高效工具——借助智能体</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 collapsible is-link" data-v-b3fd67f8><div class="item" data-v-b3fd67f8><div class="indicator" data-v-b3fd67f8></div><a class="VPLink link link" href="/Li6Daily/Anthropic/05.effective-context-engineering-for-ai-agents" data-v-b3fd67f8><!--[--><p class="text" data-v-b3fd67f8>为 AI 智能体进行有效的上下文工程</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 collapsible is-link" data-v-b3fd67f8><div class="item" data-v-b3fd67f8><div class="indicator" data-v-b3fd67f8></div><a class="VPLink link link" href="/Li6Daily/Anthropic/06.%E7%94%A8%E7%A8%B3%E5%AE%9A%E7%9A%84%E6%8E%A5%E5%8F%A3%E6%89%A9%E5%B1%95%E6%89%98%E7%AE%A1%E6%99%BA%E8%83%BD%E4%BD%93" data-v-b3fd67f8><!--[--><p class="text" data-v-b3fd67f8>用稳定的接口扩展托管智能体</p><!--]--></a><!----></div><!----></div><!--]--></div></section></div><!--]--><!--[--><!--]--></nav></aside><div class="VPContent has-sidebar" id="VPContent" data-v-9a104c51 data-v-1428d186><div class="VPDoc has-sidebar has-aside" data-v-1428d186 data-v-39a288b8><!--[--><!--]--><div class="container" data-v-39a288b8><div class="aside" data-v-39a288b8><div class="aside-curtain" data-v-39a288b8></div><div class="aside-container" data-v-39a288b8><div class="aside-content" data-v-39a288b8><div class="VPDocAside" data-v-39a288b8 data-v-3f215769><!--[--><!--]--><!--[--><!--]--><nav aria-labelledby="doc-outline-aria-label" class="VPDocAsideOutline" data-v-3f215769 data-v-a5bbad30><div class="content" data-v-a5bbad30><div class="outline-marker" data-v-a5bbad30></div><div aria-level="2" class="outline-title" id="doc-outline-aria-label" role="heading" data-v-a5bbad30>本页目录</div><ul class="VPDocOutlineItem root" data-v-a5bbad30 data-v-b933a997><!--[--><!--]--></ul></div></nav><!--[--><!--]--><div class="spacer" data-v-3f215769></div><!--[--><!--]--><!----><!--[--><!--]--><!--[--><!--]--></div></div></div></div><div class="content" data-v-39a288b8><div class="content-container" data-v-39a288b8><!--[--><!--[--><!--[--><!--[--><!--]--><!--[--><!--[--><!--]--><div class="tk-article-analyze flx-justify-between" aria-label="文章分析"><div class="tk-article-breadcrumb" role="navigation" aria-label="文章面包屑"><div class="tk-breadcrumb" role="navigation" aria-label="面包屑"><!--[--><span class="tk-breadcrumb__item"><span class="tk-breadcrumb__inner" role="link"><!--[--><a href="/Li6Daily/" title="首页" class="home hover-color" aria-label="首页"><i class="tk-icon" style="--icon-color-hover:var(--tk-theme-color);" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+    <path
+      fill="currentColor"
+      d="M192 413.952V896h640V413.952L512 147.328zM139.52 374.4l352-293.312a32 32 0 0 1 40.96 0l352 293.312A32 32 0 0 1 896 398.976V928a32 32 0 0 1-32 32H160a32 32 0 0 1-32-32V398.976a32 32 0 0 1 11.52-24.576"
+    ></path>
+  </svg></i></a><!--]--></span><span class="tk-breadcrumb__separator" role="presentation">/</span></span><!--[--><span class="tk-breadcrumb__item"><span class="tk-breadcrumb__inner" role="link"><!--[--><a href="/Li6Daily/Anthropic/index" title="Anthropic" class="hover-color" aria-label="Anthropic">Anthropic</a><!--]--></span><span class="tk-breadcrumb__separator" role="presentation">/</span></span><!--]--><!--]--></div></div><div class="tk-article-analyze__wrapper flx-align-center"><div class="tk-article-info article" role="group" aria-label="文章信息"><!--[--><!--[--><!--v-if--><!--]--><!--[--><span class="tk-article-info__item" role="group" aria-label="创建时间"><i class="tk-icon tk-article-info__icon" style="--icon-color-hover:var(--tk-theme-color);" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <path
+    fill="currentColor"
+    d="M128 384v512h768V192H768v32a32 32 0 1 1-64 0v-32H320v32a32 32 0 0 1-64 0v-32H128v128h768v64zm192-256h384V96a32 32 0 1 1 64 0v32h160a32 32 0 0 1 32 32v768a32 32 0 0 1-32 32H96a32 32 0 0 1-32-32V160a32 32 0 0 1 32-32h160V96a32 32 0 0 1 64 0zm-32 384h64a32 32 0 0 1 0 64h-64a32 32 0 0 1 0-64m0 192h64a32 32 0 1 1 0 64h-64a32 32 0 1 1 0-64m192-192h64a32 32 0 0 1 0 64h-64a32 32 0 0 1 0-64m0 192h64a32 32 0 1 1 0 64h-64a32 32 0 1 1 0-64m192-192h64a32 32 0 1 1 0 64h-64a32 32 0 1 1 0-64m0 192h64a32 32 0 1 1 0 64h-64a32 32 0 1 1 0-64"
+  ></path>
+</svg></i><a title="创建时间" class="hover-color" aria-label="2025-01-06">2025-01-06</a></span><!--]--><!--[--><span class="tk-article-info__item" role="group" aria-label="更新时间"><i class="tk-icon tk-article-info__icon" style="--icon-color-hover:var(--tk-theme-color);" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+    <path
+      fill="currentColor"
+      d="m199.04 672.64 193.984 112 224-387.968-193.92-112-224 388.032zm-23.872 60.16 32.896 148.288 144.896-45.696zM455.04 229.248l193.92 112 56.704-98.112-193.984-112-56.64 98.112zM104.32 708.8l384-665.024 304.768 175.936L409.152 884.8h.064l-248.448 78.336zm384 254.272v-64h448v64h-448z"
+    ></path>
+  </svg></i><a title="更新时间" class="hover-color" aria-label="2026-12-04">2026-12-04</a></span><!--]--><!--[--><span class="tk-article-info__item" role="group" aria-label="分类"><i class="tk-icon tk-article-info__icon" style="--icon-color-hover:var(--tk-theme-color);" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+    <path
+      fill="currentColor"
+      d="M878.08 448H241.92l-96 384h636.16l96-384zM832 384v-64H485.76L357.504 192H128v448l57.92-231.744A32 32 0 0 1 216.96 384zm-24.96 512H96a32 32 0 0 1-32-32V160a32 32 0 0 1 32-32h287.872l128.384 128H864a32 32 0 0 1 32 32v96h23.04a32 32 0 0 1 31.04 39.744l-112 448A32 32 0 0 1 807.04 896"
+    ></path>
+  </svg></i><!--[--><a title="分类" href="/Li6Daily/categories?category=Anthropic" class="or hover-color" aria-label="Anthropic">Anthropic</a><!--]--></span><!--]--><!--[--><!--v-if--><!--]--><!--]--><!--[--><!--]--></div><div class="flx-center"><i class="tk-icon" style="--icon-color-hover:var(--tk-theme-color);" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+    <path
+      fill="currentColor"
+      d="m512 863.36 384-54.848v-638.72L525.568 222.72a96 96 0 0 1-27.136 0L128 169.792v638.72zM137.024 106.432l370.432 52.928a32 32 0 0 0 9.088 0l370.432-52.928A64 64 0 0 1 960 169.792v638.72a64 64 0 0 1-54.976 63.36l-388.48 55.488a32 32 0 0 1-9.088 0l-388.48-55.488A64 64 0 0 1 64 808.512v-638.72a64 64 0 0 1 73.024-63.36z"
+    ></path>
+    <path fill="currentColor" d="M480 192h64v704h-64z"></path>
+  </svg></i><a title="文章字数" class="hover-color" aria-label="文章字数">3991</a></div><div class="flx-center"><i class="tk-icon" style="--icon-color-hover:var(--tk-theme-color);"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+    <path
+      fill="currentColor"
+      d="M512 896a384 384 0 1 0 0-768 384 384 0 0 0 0 768m0 64a448 448 0 1 1 0-896 448 448 0 0 1 0 896"
+    ></path>
+    <path fill="currentColor" d="M480 256a32 32 0 0 1 32 32v256a32 32 0 0 1-64 0V288a32 32 0 0 1 32-32"></path>
+    <path fill="currentColor" d="M480 512h256q32 0 32 32t-32 32H480q-32 0-32-32t32-32"></path>
+  </svg></i><a title="预计阅读时长" class="hover-color" aria-label="预计阅读时长">16.9m</a></div><!--v-if--></div></div><!--[--><!--]--><!--]--><!----><!----><!----><!--v-if--><!--[--><div class="tk-sidebar-trigger" title="侧边栏展开/折叠" role="button" aria-label="侧边栏展开/折叠"><div class="tk-right-bottom-button__button"><i class="tk-icon" style="--icon-color-hover:var(--tk-theme-color);" aria-hidden="true"><svg
+    viewBox="0 0 48 48"
+    display="inline-block"
+    vertical-align="middle"
+    min-width="1.2rem"
+    width="1.2em"
+    height="1.2em"
+    xmlns="http://www.w3.org/2000/svg"
+  >
+    <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="4">
+      <path d="M6 7h36M8 24h32" />
+      <path stroke-linejoin="round" d="M13.99 30L8 24.005L14 18m20.01 0L40 23.995L34 30" />
+      <path d="M6 41h36" />
+    </g>
+  </svg></i></div></div><!--]--><!--]--><!--]--><!--]--><main class="main" data-v-39a288b8><div style="position:relative;" class="vp-doc _Li6Daily_Anthropic_02_swe-bench-sonnet" data-v-39a288b8><div><h1 id="借助-claude-3-5-sonnet-提升-swe-bench-verified-的标准" tabindex="-1">借助 Claude 3.5 Sonnet 提升 SWE-bench Verified 的标准 <a class="header-anchor" href="#借助-claude-3-5-sonnet-提升-swe-bench-verified-的标准" aria-label="Permalink to &quot;借助 Claude 3.5 Sonnet 提升 SWE-bench Verified 的标准&quot;">​</a></h1><blockquote><p>本文译自 Anthropic 工程博客《Raising the bar on SWE-bench Verified with Claude 3.5 Sonnet》：<a href="https://www.anthropic.com/engineering/swe-bench-sonnet" target="_blank" rel="noreferrer">https://www.anthropic.com/engineering/swe-bench-sonnet</a> 原文版权归 Anthropic 所有，译文仅供学习交流，如有出入以原文为准。</p></blockquote><p><a href="https://www.swebench.com/" target="_blank" rel="noreferrer">SWE-bench</a> 是一个 AI 评测基准，用于评估模型完成真实世界软件工程任务的能力。具体来说，它测试模型如何解决来自流行开源 Python 仓库的 GitHub issue。对于基准中的每个任务，AI 模型会获得一个已配置好的 Python 环境，以及该仓库在该 issue 被解决之前的检出副本（checkout，即本地工作副本）。随后，模型需要理解、修改并测试代码，然后提交它提出的解决方案。</p><p>每个解决方案都会依据关闭原始 GitHub issue 的那个 pull request 中的真实单元测试进行评分。这测试的是 AI 模型能否实现与该 PR 原人类作者相同的功能。</p><p>SWE-bench 并非孤立地评估 AI 模型，而是评估整个“智能体（agent）”系统。在此语境下，“智能体”指的是 AI 模型与其周围软件脚手架（scaffolding）的组合。该脚手架负责生成送入模型的提示词、解析模型输出以采取行动，并管理交互循环——将模型上一步行动的结果纳入其下一步提示词。即使使用相同的底层 AI 模型，智能体在 SWE-bench 上的表现也可能因这套脚手架而有显著差异。</p><p>评估大语言模型编码能力的基准还有很多，但 SWE-bench 之所以越来越受欢迎，原因有以下几点：</p><ol><li>它使用来自实际项目的真实工程任务，而非竞赛或面试风格的题目；</li><li>它尚未饱和——仍有很大的改进空间。目前还没有模型在 SWE-bench Verified 上突破 50% 的完成率（不过截至撰写本文时，更新后的 Claude 3.5 Sonnet 已达到 49%）；</li><li>它衡量的是完整的“智能体”，而非孤立的模型。开源开发者和初创公司已成功通过优化脚手架，在相同模型上大幅提升性能。</li></ol><p>请注意，原始 SWE-bench 数据集包含一些任务，若没有 GitHub issue 之外的额外上下文（例如要返回的具体错误消息），这些任务无法解决。<a href="https://openai.com/index/introducing-swe-bench-verified/" target="_blank" rel="noreferrer">SWE-bench-Verified</a> 是 SWE-bench 的一个包含 500 道题的子集，已经过人工审核以确保其可解，因此能最清晰地衡量编码智能体的性能。本文中我们提到的基准就是指它。</p><h2 id="达到最先进水平" tabindex="-1">达到最先进水平 <a class="header-anchor" href="#达到最先进水平" aria-label="Permalink to &quot;达到最先进水平&quot;">​</a></h2><h3 id="工具使用智能体" tabindex="-1">工具使用智能体 <a class="header-anchor" href="#工具使用智能体" aria-label="Permalink to &quot;工具使用智能体&quot;">​</a></h3><p>在为更新后的 Claude 3.5 Sonnet 打造优化智能体脚手架（agent scaffold）时，我们的设计理念是尽可能把控制权交给语言模型本身，并让脚手架保持最小化。该智能体有一个提示词、一个用于执行 bash 命令的 Bash 工具，以及一个用于查看和编辑文件与目录的编辑工具（Edit Tool）。我们会持续采样，直到模型决定任务完成，或超出其 200k 上下文长度。这种脚手架让模型自行判断如何推进问题，而不是被硬编码到某种特定模式或工作流中。</p><p>提示词为模型勾勒了一种建议的方法，但并不过长，对于这项任务也不算过于详细。模型可以自由选择如何在步骤之间推进，而不是受限于严格且离散的转换。如果你对 token 不敏感，明确鼓励模型生成长回复会有所帮助。</p><p>以下代码展示了我们智能体脚手架中的提示词：</p><div class="language-plaintext vp-adaptive-theme line-numbers-mode"><button title="Copy Code" class="copy"></button><span class="lang">plaintext</span><pre class="shiki shiki-themes github-light github-dark vp-code" tabindex="0"><code><span class="line"><span>&lt;uploaded_files&gt;</span></span>
+<span class="line"><span>{location}</span></span>
+<span class="line"><span>&lt;/uploaded_files&gt;</span></span>
+<span class="line"><span>我已将 Python 代码仓库上传到目录 {location} 中（不在 /tmp/inputs 下）。请考虑以下 PR 描述：</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>&lt;pr_description&gt;</span></span>
+<span class="line"><span>{pr_description}</span></span>
+<span class="line"><span>&lt;/pr_description&gt;</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>你能帮我实现仓库所需的更改，以满足 &lt;pr_description&gt; 中指定的要求吗？</span></span>
+<span class="line"><span>&lt;pr_description&gt; 中描述的所有测试文件更改我都已经处理好了。这意味着你完全不需要修改测试逻辑或任何测试！</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>你的任务是对 {location} 目录中的非测试文件做最小改动，确保满足 &lt;pr_description&gt;。</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>按以下步骤解决该问题：</span></span>
+<span class="line"><span>1. 第一步，最好先探索仓库，熟悉其结构。</span></span>
+<span class="line"><span>2. 创建一个脚本以复现错误，并使用 BashTool 通过 `python &lt;filename.py&gt;` 执行它，以确认错误。</span></span>
+<span class="line"><span>3. 编辑仓库源代码以解决问题。</span></span>
+<span class="line"><span>4. 重新运行你的复现脚本，确认错误已修复！</span></span>
+<span class="line"><span>5. 考虑边界情况，确保你的修复也能处理它们。</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>你的思考应当详尽，所以即使很长也没关系。</span></span></code></pre><div class="line-numbers-wrapper" aria-hidden="true"><span class="line-number">1</span><br><span class="line-number">2</span><br><span class="line-number">3</span><br><span class="line-number">4</span><br><span class="line-number">5</span><br><span class="line-number">6</span><br><span class="line-number">7</span><br><span class="line-number">8</span><br><span class="line-number">9</span><br><span class="line-number">10</span><br><span class="line-number">11</span><br><span class="line-number">12</span><br><span class="line-number">13</span><br><span class="line-number">14</span><br><span class="line-number">15</span><br><span class="line-number">16</span><br><span class="line-number">17</span><br><span class="line-number">18</span><br><span class="line-number">19</span><br><span class="line-number">20</span><br><span class="line-number">21</span><br><span class="line-number">22</span><br></div></div><p>模型的第一个工具用于执行 Bash 命令。其 schema 很简单，只接收要在环境中运行的命令。不过，工具的描述承载着更大的分量。它包含给模型的更详细指令，涉及转义输入、无法访问互联网，以及如何在后台运行命令。</p><p>接下来，我们展示 Bash 工具的规范：</p><div class="language-plaintext vp-adaptive-theme line-numbers-mode"><button title="Copy Code" class="copy"></button><span class="lang">plaintext</span><pre class="shiki shiki-themes github-light github-dark vp-code" tabindex="0"><code><span class="line"><span>{</span></span>
+<span class="line"><span>   &quot;name&quot;: &quot;bash&quot;,</span></span>
+<span class="line"><span>   &quot;description&quot;: &quot;Run commands in a bash shell\n</span></span>
+<span class="line"><span>* When invoking this tool, the contents of the \&quot;command\&quot; parameter does NOT need to be XML-escaped.\n</span></span>
+<span class="line"><span>* You don&#39;t have access to the internet via this tool.\n</span></span>
+<span class="line"><span>* You do have access to a mirror of common linux and python packages via apt and pip.\n</span></span>
+<span class="line"><span>* State is persistent across command calls and discussions with the user.\n</span></span>
+<span class="line"><span>* To inspect a particular line range of a file, e.g. lines 10-25, try &#39;sed -n 10,25p /path/to/the/file&#39;.\n</span></span>
+<span class="line"><span>* Please avoid commands that may produce a very large amount of output.\n</span></span>
+<span class="line"><span>* Please run long lived commands in the background, e.g. &#39;sleep 10 &amp;&#39; or start a server in the background.&quot;,</span></span>
+<span class="line"><span>   &quot;input_schema&quot;: {</span></span>
+<span class="line"><span>       &quot;type&quot;: &quot;object&quot;,</span></span>
+<span class="line"><span>       &quot;properties&quot;: {</span></span>
+<span class="line"><span>           &quot;command&quot;: {</span></span>
+<span class="line"><span>               &quot;type&quot;: &quot;string&quot;,</span></span>
+<span class="line"><span>               &quot;description&quot;: &quot;The bash command to run.&quot;</span></span>
+<span class="line"><span>           }</span></span>
+<span class="line"><span>       },</span></span>
+<span class="line"><span>       &quot;required&quot;: [&quot;command&quot;]</span></span>
+<span class="line"><span>   }</span></span>
+<span class="line"><span>}</span></span></code></pre><div class="line-numbers-wrapper" aria-hidden="true"><span class="line-number">1</span><br><span class="line-number">2</span><br><span class="line-number">3</span><br><span class="line-number">4</span><br><span class="line-number">5</span><br><span class="line-number">6</span><br><span class="line-number">7</span><br><span class="line-number">8</span><br><span class="line-number">9</span><br><span class="line-number">10</span><br><span class="line-number">11</span><br><span class="line-number">12</span><br><span class="line-number">13</span><br><span class="line-number">14</span><br><span class="line-number">15</span><br><span class="line-number">16</span><br><span class="line-number">17</span><br><span class="line-number">18</span><br><span class="line-number">19</span><br><span class="line-number">20</span><br><span class="line-number">21</span><br></div></div><p>模型的第二个工具（Edit Tool）要复杂得多，包含了模型查看、创建和编辑文件所需的一切。同样，我们的工具描述中为模型提供了关于如何使用该工具的详细信息。</p><p>我们在各类智能体任务中，为这些工具的描述和规范投入了大量精力。我们通过测试来发现模型可能误解规范的任何地方，或使用工具时可能遇到的陷阱，然后修改描述以预先规避这些问题。我们认为，为模型设计工具接口应当投入多得多的注意力，就像为人类设计工具接口时投入大量注意力一样。</p><p>以下代码展示了我们的 Edit Tool 的描述：</p><div class="language-plaintext vp-adaptive-theme line-numbers-mode"><button title="Copy Code" class="copy"></button><span class="lang">plaintext</span><pre class="shiki shiki-themes github-light github-dark vp-code" tabindex="0"><code><span class="line"><span>{</span></span>
+<span class="line"><span>   &quot;name&quot;: &quot;str_replace_editor&quot;,</span></span>
+<span class="line"><span>   &quot;description&quot;: &quot;Custom editing tool for viewing, creating and editing files\n</span></span>
+<span class="line"><span>* State is persistent across command calls and discussions with the user\n</span></span>
+<span class="line"><span>* If `path` is a file, `view` displays the result of applying `cat -n`. If `path` is a directory, `view` lists non-hidden files and directories up to 2 levels deep\n</span></span>
+<span class="line"><span>* The `create` command cannot be used if the specified `path` already exists as a file\n</span></span>
+<span class="line"><span>* If a `command` generates a long output, it will be truncated and marked with `&lt;response clipped&gt;` \n</span></span>
+<span class="line"><span>* The `undo_edit` command will revert the last edit made to the file at `path`\n</span></span>
+<span class="line"><span>\n</span></span>
+<span class="line"><span>Notes for using the `str_replace` command:\n</span></span>
+<span class="line"><span>* The `old_str` parameter should match EXACTLY one or more consecutive lines from the original file. Be mindful of whitespaces!\n</span></span>
+<span class="line"><span>* If the `old_str` parameter is not unique in the file, the replacement will not be performed. Make sure to include enough context in `old_str` to make it unique\n</span></span>
+<span class="line"><span>* The `new_str` parameter should contain the edited lines that should replace the `old_str`&quot;,</span></span>
+<span class="line"><span>...</span></span></code></pre><div class="line-numbers-wrapper" aria-hidden="true"><span class="line-number">1</span><br><span class="line-number">2</span><br><span class="line-number">3</span><br><span class="line-number">4</span><br><span class="line-number">5</span><br><span class="line-number">6</span><br><span class="line-number">7</span><br><span class="line-number">8</span><br><span class="line-number">9</span><br><span class="line-number">10</span><br><span class="line-number">11</span><br><span class="line-number">12</span><br><span class="line-number">13</span><br><span class="line-number">14</span><br></div></div><p>我们提升性能的一种做法是让工具“防错”。例如，当智能体（agent）移出根目录后，模型有时会把相对文件路径弄错。为防止这种情况，我们干脆让该工具始终要求使用绝对路径。</p><p>我们尝试了多种为现有文件指定编辑内容的不同策略，其中可靠性最高的是字符串替换：模型指定 <code>old_str</code>，并用 <code>new_str</code> 在给定文件中替换它。只有当 <code>old_str</code> 恰好匹配一处时才会执行替换。如果匹配数多于或少于一处，模型会看到相应的错误信息，以便重试。</p><p>我们的编辑工具（Edit Tool）的规格如下所示：</p><div class="language-plaintext vp-adaptive-theme line-numbers-mode"><button title="Copy Code" class="copy"></button><span class="lang">plaintext</span><pre class="shiki shiki-themes github-light github-dark vp-code" tabindex="0"><code><span class="line"><span>...</span></span>
+<span class="line"><span>   &quot;input_schema&quot;: {</span></span>
+<span class="line"><span>       &quot;type&quot;: &quot;object&quot;,</span></span>
+<span class="line"><span>       &quot;properties&quot;: {</span></span>
+<span class="line"><span>           &quot;command&quot;: {</span></span>
+<span class="line"><span>               &quot;type&quot;: &quot;string&quot;,</span></span>
+<span class="line"><span>               &quot;enum&quot;: [&quot;view&quot;, &quot;create&quot;, &quot;str_replace&quot;, &quot;insert&quot;, &quot;undo_edit&quot;],</span></span>
+<span class="line"><span>               &quot;description&quot;: &quot;The commands to run. Allowed options are: `view`, `create`, `str_replace`, `insert`, `undo_edit`.&quot;</span></span>
+<span class="line"><span>           },</span></span>
+<span class="line"><span>           &quot;file_text&quot;: {</span></span>
+<span class="line"><span>               &quot;description&quot;: &quot;Required parameter of `create` command, with the content of the file to be created.&quot;,</span></span>
+<span class="line"><span>               &quot;type&quot;: &quot;string&quot;</span></span>
+<span class="line"><span>           },</span></span>
+<span class="line"><span>           &quot;insert_line&quot;: {</span></span>
+<span class="line"><span>               &quot;description&quot;: &quot;Required parameter of `insert` command. The `new_str` will be inserted AFTER the line `insert_line` of `path`.&quot;,</span></span>
+<span class="line"><span>               &quot;type&quot;: &quot;integer&quot;</span></span>
+<span class="line"><span>           },</span></span>
+<span class="line"><span>           &quot;new_str&quot;: {</span></span>
+<span class="line"><span>               &quot;description&quot;: &quot;Required parameter of `str_replace` command containing the new string. Required parameter of `insert` command containing the string to insert.&quot;,</span></span>
+<span class="line"><span>               &quot;type&quot;: &quot;string&quot;</span></span>
+<span class="line"><span>           },</span></span>
+<span class="line"><span>           &quot;old_str&quot;: {</span></span>
+<span class="line"><span>               &quot;description&quot;: &quot;Required parameter of `str_replace` command containing the string in `path` to replace.&quot;,</span></span>
+<span class="line"><span>               &quot;type&quot;: &quot;string&quot;</span></span>
+<span class="line"><span>           },</span></span>
+<span class="line"><span>           &quot;path&quot;: {</span></span>
+<span class="line"><span>               &quot;description&quot;: &quot;Absolute path to file or directory, e.g. `/repo/file.py` or `/repo`.&quot;,</span></span>
+<span class="line"><span>               &quot;type&quot;: &quot;string&quot;</span></span>
+<span class="line"><span>           },</span></span>
+<span class="line"><span>           &quot;view_range&quot;: {</span></span>
+<span class="line"><span>               &quot;description&quot;: &quot;Optional parameter of `view` command when `path` points to a file. If none is given, the full file is shown. If provided, the file will be shown in the indicated line number range, e.g. [11, 12] will show lines 11 and 12. Indexing at 1 to start. Setting `[start_line, -1]` shows all lines from `start_line` to the end of the file.&quot;,</span></span>
+<span class="line"><span>               &quot;items&quot;: {</span></span>
+<span class="line"><span>                   &quot;type&quot;: &quot;integer&quot;</span></span>
+<span class="line"><span>               },</span></span>
+<span class="line"><span>               &quot;type&quot;: &quot;array&quot;</span></span>
+<span class="line"><span>           }</span></span>
+<span class="line"><span>       },</span></span>
+<span class="line"><span>       &quot;required&quot;: [&quot;command&quot;, &quot;path&quot;]</span></span>
+<span class="line"><span>   }</span></span>
+<span class="line"><span>}</span></span></code></pre><div class="line-numbers-wrapper" aria-hidden="true"><span class="line-number">1</span><br><span class="line-number">2</span><br><span class="line-number">3</span><br><span class="line-number">4</span><br><span class="line-number">5</span><br><span class="line-number">6</span><br><span class="line-number">7</span><br><span class="line-number">8</span><br><span class="line-number">9</span><br><span class="line-number">10</span><br><span class="line-number">11</span><br><span class="line-number">12</span><br><span class="line-number">13</span><br><span class="line-number">14</span><br><span class="line-number">15</span><br><span class="line-number">16</span><br><span class="line-number">17</span><br><span class="line-number">18</span><br><span class="line-number">19</span><br><span class="line-number">20</span><br><span class="line-number">21</span><br><span class="line-number">22</span><br><span class="line-number">23</span><br><span class="line-number">24</span><br><span class="line-number">25</span><br><span class="line-number">26</span><br><span class="line-number">27</span><br><span class="line-number">28</span><br><span class="line-number">29</span><br><span class="line-number">30</span><br><span class="line-number">31</span><br><span class="line-number">32</span><br><span class="line-number">33</span><br><span class="line-number">34</span><br><span class="line-number">35</span><br><span class="line-number">36</span><br><span class="line-number">37</span><br><span class="line-number">38</span><br><span class="line-number">39</span><br><span class="line-number">40</span><br></div></div><h2 id="结果" tabindex="-1">结果 <a class="header-anchor" href="#结果" aria-label="Permalink to &quot;结果&quot;">​</a></h2><p>总体而言，升级后的 Claude 3.5 Sonnet 在推理、编程和数学能力上均优于我们此前的模型，以及<a href="https://solverai.com/" target="_blank" rel="noreferrer">此前的最先进</a>模型。它还展现出更强的智能体能力：工具和脚手架有助于将这些提升后的能力发挥到最佳效果。</p><p>模型</p><p><strong>Claude 3.5 Sonnet (new)</strong></p><p>此前 SOTA</p><p>Claude 3.5 Sonnet (old)</p><p>Claude 3 Opus</p><p>SWE-bench Verified 得分</p><p>49%</p><p>45%</p><p>33%</p><p>22%</p><p><em>我们部分模型在 SWE-bench Verified 上的得分，均使用此智能体脚手架。</em></p><h2 id="智能体行为示例" tabindex="-1">智能体行为示例 <a class="header-anchor" href="#智能体行为示例" aria-label="Permalink to &quot;智能体行为示例&quot;">​</a></h2><p>在运行基准测试时，我们以 <a href="https://swe-agent.com/" target="_blank" rel="noreferrer">SWE-Agent</a> 框架作为智能体代码的基础。在下面的日志中，我们将智能体的文本输出、工具调用和工具响应分别呈现为 THOUGHT、ACTION 和 OBSERVATION，尽管我们并未约束模型必须遵循固定的顺序。</p><p>下面的代码块将展示 Sonnet 3.5 解决一个 SWE-bench 问题的典型过程。</p><p>在第一个代码块中，你可以看到提供给模型的初始提示的一部分，其中 <code>{pr_description}</code> 已填入某个 SWE-bench 任务的真实值。重要的是，该任务包含复现问题的步骤，这为模型提供了一个有价值的调查起点。</p><div class="language-plaintext vp-adaptive-theme line-numbers-mode"><button title="Copy Code" class="copy"></button><span class="lang">plaintext</span><pre class="shiki shiki-themes github-light github-dark vp-code" tabindex="0"><code><span class="line"><span>&lt;uploaded_files&gt;</span></span>
+<span class="line"><span>/repo</span></span>
+<span class="line"><span>&lt;/uploaded_files&gt;</span></span>
+<span class="line"><span>I&#39;ve uploaded a python code repository in the directory /repo (not in /tmp/inputs). Consider the following PR description:</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>&lt;pr_description&gt;</span></span>
+<span class="line"><span>linear_model.RidgeClassifierCV&#39;s Parameter store_cv_values issue</span></span>
+<span class="line"><span>#### Description</span></span>
+<span class="line"><span>Parameter store_cv_values error on sklearn.linear_model.RidgeClassifierCV</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>#### Steps/Code to Reproduce</span></span>
+<span class="line"><span>import numpy as np</span></span>
+<span class="line"><span>from sklearn import linear_model as lm</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>#test database</span></span>
+<span class="line"><span>n = 100</span></span>
+<span class="line"><span>x = np.random.randn(n, 30)</span></span>
+<span class="line"><span>y = np.random.normal(size = n)</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>rr = lm.RidgeClassifierCV(alphas = np.arange(0.1, 1000, 0.1), normalize = True, </span></span>
+<span class="line"><span>                                         store_cv_values = True).fit(x, y)</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>#### Expected Results</span></span>
+<span class="line"><span>Expected to get the usual ridge regression model output, keeping the cross validation predictions as attribute.</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>#### Actual Results</span></span>
+<span class="line"><span>TypeError: __init__() got an unexpected keyword argument &#39;store_cv_values&#39;</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>lm.RidgeClassifierCV actually has no parameter store_cv_values, even though some attributes depends on it.</span></span></code></pre><div class="line-numbers-wrapper" aria-hidden="true"><span class="line-number">1</span><br><span class="line-number">2</span><br><span class="line-number">3</span><br><span class="line-number">4</span><br><span class="line-number">5</span><br><span class="line-number">6</span><br><span class="line-number">7</span><br><span class="line-number">8</span><br><span class="line-number">9</span><br><span class="line-number">10</span><br><span class="line-number">11</span><br><span class="line-number">12</span><br><span class="line-number">13</span><br><span class="line-number">14</span><br><span class="line-number">15</span><br><span class="line-number">16</span><br><span class="line-number">17</span><br><span class="line-number">18</span><br><span class="line-number">19</span><br><span class="line-number">20</span><br><span class="line-number">21</span><br><span class="line-number">22</span><br><span class="line-number">23</span><br><span class="line-number">24</span><br><span class="line-number">25</span><br><span class="line-number">26</span><br><span class="line-number">27</span><br><span class="line-number">28</span><br><span class="line-number">29</span><br></div></div><p>模型作出响应，首先使用 Edit Tool 查看仓库结构。你可以在 THOUGHT 和 ACTION 下看到模型的文本输出和工具调用参数，并在 OBSERVATION 下看到工具的部分输出：</p><div class="language-plaintext vp-adaptive-theme line-numbers-mode"><button title="Copy Code" class="copy"></button><span class="lang">plaintext</span><pre class="shiki shiki-themes github-light github-dark vp-code" tabindex="0"><code><span class="line"><span>THOUGHT:</span></span>
+<span class="line"><span>I&#39;ll help you implement the changes to satisfy the PR description. Let&#39;s follow the steps you outlined.</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>1. First, let&#39;s explore the repo structure:</span></span>
+<span class="line"><span>ACTION (str_replace_editor):</span></span>
+<span class="line"><span>command:</span></span>
+<span class="line"><span>view</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>path:</span></span>
+<span class="line"><span>/repo</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>OBSERVATION:</span></span>
+<span class="line"><span>Here&#39;s the files and directories up to 2 levels deep in /repo, excluding hidden items:</span></span>
+<span class="line"><span>/repo</span></span>
+<span class="line"><span>/repo/PULL_REQUEST_TEMPLATE.md</span></span>
+<span class="line"><span>/repo/ISSUE_TEMPLATE.md</span></span>
+<span class="line"><span>/repo/sklearn</span></span>
+<span class="line"><span>/repo/sklearn/decomposition</span></span>
+<span class="line"><span>/repo/sklearn/kernel_ridge.py</span></span>
+<span class="line"><span>/repo/sklearn/model_selection</span></span>
+<span class="line"><span>/repo/sklearn/covariance</span></span>
+<span class="line"><span>/repo/sklearn/cluster</span></span>
+<span class="line"><span>/repo/sklearn/base.py</span></span>
+<span class="line"><span>/repo/sklearn/dummy.py</span></span>
+<span class="line"><span>/repo/sklearn/naive_bayes.py</span></span>
+<span class="line"><span>...</span></span></code></pre><div class="line-numbers-wrapper" aria-hidden="true"><span class="line-number">1</span><br><span class="line-number">2</span><br><span class="line-number">3</span><br><span class="line-number">4</span><br><span class="line-number">5</span><br><span class="line-number">6</span><br><span class="line-number">7</span><br><span class="line-number">8</span><br><span class="line-number">9</span><br><span class="line-number">10</span><br><span class="line-number">11</span><br><span class="line-number">12</span><br><span class="line-number">13</span><br><span class="line-number">14</span><br><span class="line-number">15</span><br><span class="line-number">16</span><br><span class="line-number">17</span><br><span class="line-number">18</span><br><span class="line-number">19</span><br><span class="line-number">20</span><br><span class="line-number">21</span><br><span class="line-number">22</span><br><span class="line-number">23</span><br><span class="line-number">24</span><br><span class="line-number">25</span><br><span class="line-number">26</span><br></div></div><p>现在，模型对仓库结构有了更清晰的理解，于是使用编辑工具（Edit Tool）创建一个新脚本，用来复现该问题并验证自己的修复：</p><div class="language-plaintext vp-adaptive-theme line-numbers-mode"><button title="Copy Code" class="copy"></button><span class="lang">plaintext</span><pre class="shiki shiki-themes github-light github-dark vp-code" tabindex="0"><code><span class="line"><span>THOUGHT:</span></span>
+<span class="line"><span>Based on the repository structure, we&#39;ll need to modify the Ridge Classifier in the `sklearn/linear_model` directory.</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>Let&#39;s create a script to reproduce the error:</span></span>
+<span class="line"><span>ACTION (str_replace_editor):</span></span>
+<span class="line"><span>command:</span></span>
+<span class="line"><span>create</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>path:</span></span>
+<span class="line"><span>/repo/reproduce_error.py</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>file_text:</span></span>
+<span class="line"><span>import numpy as np</span></span>
+<span class="line"><span>from sklearn import linear_model as lm</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>#test database</span></span>
+<span class="line"><span>n = 100</span></span>
+<span class="line"><span>x = np.random.randn(n, 30)</span></span>
+<span class="line"><span>y = np.random.normal(size = n)</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>rr = lm.RidgeClassifierCV(alphas=np.arange(0.1, 1000, 0.1), normalize=True, </span></span>
+<span class="line"><span>                         store_cv_values=True).fit(x, y)</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>OBSERVATION:</span></span>
+<span class="line"><span>File created successfully at: /repo/reproduce_error.py</span></span></code></pre><div class="line-numbers-wrapper" aria-hidden="true"><span class="line-number">1</span><br><span class="line-number">2</span><br><span class="line-number">3</span><br><span class="line-number">4</span><br><span class="line-number">5</span><br><span class="line-number">6</span><br><span class="line-number">7</span><br><span class="line-number">8</span><br><span class="line-number">9</span><br><span class="line-number">10</span><br><span class="line-number">11</span><br><span class="line-number">12</span><br><span class="line-number">13</span><br><span class="line-number">14</span><br><span class="line-number">15</span><br><span class="line-number">16</span><br><span class="line-number">17</span><br><span class="line-number">18</span><br><span class="line-number">19</span><br><span class="line-number">20</span><br><span class="line-number">21</span><br><span class="line-number">22</span><br><span class="line-number">23</span><br><span class="line-number">24</span><br><span class="line-number">25</span><br></div></div><p>随后，模型使用 Bash 工具执行自己编写的脚本，成功复现了任务中的问题：</p><div class="language-plaintext vp-adaptive-theme line-numbers-mode"><button title="Copy Code" class="copy"></button><span class="lang">plaintext</span><pre class="shiki shiki-themes github-light github-dark vp-code" tabindex="0"><code><span class="line"><span>THOUGHT:</span></span>
+<span class="line"><span>Let&#39;s verify that we can reproduce the error:</span></span>
+<span class="line"><span>ACTION (bash):</span></span>
+<span class="line"><span>command:</span></span>
+<span class="line"><span>python3 /repo/reproduce_error.py</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>OBSERVATION:</span></span>
+<span class="line"><span>Traceback (most recent call last):</span></span>
+<span class="line"><span>  File &quot;/repo/reproduce_error.py&quot;, line 10, in &lt;module&gt;</span></span>
+<span class="line"><span>    store_cv_values=True).fit(x, y)</span></span>
+<span class="line"><span>TypeError: __init__() got an unexpected keyword argument &#39;store_cv_values&#39;</span></span></code></pre><div class="line-numbers-wrapper" aria-hidden="true"><span class="line-number">1</span><br><span class="line-number">2</span><br><span class="line-number">3</span><br><span class="line-number">4</span><br><span class="line-number">5</span><br><span class="line-number">6</span><br><span class="line-number">7</span><br><span class="line-number">8</span><br><span class="line-number">9</span><br><span class="line-number">10</span><br><span class="line-number">11</span><br></div></div><p>此后，模型使用编辑工具修改仓库中的源代码，并重新运行脚本，以验证这一修改是否解决了问题：</p><div class="language-plaintext vp-adaptive-theme line-numbers-mode"><button title="Copy Code" class="copy"></button><span class="lang">plaintext</span><pre class="shiki shiki-themes github-light github-dark vp-code" tabindex="0"><code><span class="line"><span>THOUGHT:</span></span>
+<span class="line"><span>The error is reproducible. Looking at the code, I can see that the issue is that while the `RidgeClassifierCV` class inherits from `_BaseRidgeCV`, it fails to pass the `store_cv_values` parameter from its constructor through to the base class constructor.</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>Let&#39;s fix this:</span></span>
+<span class="line"><span>ACTION (str_replace_editor):</span></span>
+<span class="line"><span>command:</span></span>
+<span class="line"><span>str_replace</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>path:</span></span>
+<span class="line"><span>/repo/sklearn/linear_model/ridge.py</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>old_str:</span></span>
+<span class="line"><span>    def __init__(self, alphas=(0.1, 1.0, 10.0), fit_intercept=True,</span></span>
+<span class="line"><span>                 normalize=False, scoring=None, cv=None, class_weight=None):</span></span>
+<span class="line"><span>        super(RidgeClassifierCV, self).__init__(</span></span>
+<span class="line"><span>            alphas=alphas, fit_intercept=fit_intercept, normalize=normalize,</span></span>
+<span class="line"><span>            scoring=scoring, cv=cv)</span></span>
+<span class="line"><span>        self.class_weight = class_weight</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>new_str:</span></span>
+<span class="line"><span>    def __init__(self, alphas=(0.1, 1.0, 10.0), fit_intercept=True,</span></span>
+<span class="line"><span>                 normalize=False, scoring=None, cv=None, class_weight=None,</span></span>
+<span class="line"><span>                 store_cv_values=False):</span></span>
+<span class="line"><span>        super(RidgeClassifierCV, self).__init__(</span></span>
+<span class="line"><span>            alphas=alphas, fit_intercept=fit_intercept, normalize=normalize,</span></span>
+<span class="line"><span>            scoring=scoring, cv=cv, store_cv_values=store_cv_values)</span></span>
+<span class="line"><span>        self.class_weight = class_weight</span></span></code></pre><div class="line-numbers-wrapper" aria-hidden="true"><span class="line-number">1</span><br><span class="line-number">2</span><br><span class="line-number">3</span><br><span class="line-number">4</span><br><span class="line-number">5</span><br><span class="line-number">6</span><br><span class="line-number">7</span><br><span class="line-number">8</span><br><span class="line-number">9</span><br><span class="line-number">10</span><br><span class="line-number">11</span><br><span class="line-number">12</span><br><span class="line-number">13</span><br><span class="line-number">14</span><br><span class="line-number">15</span><br><span class="line-number">16</span><br><span class="line-number">17</span><br><span class="line-number">18</span><br><span class="line-number">19</span><br><span class="line-number">20</span><br><span class="line-number">21</span><br><span class="line-number">22</span><br><span class="line-number">23</span><br><span class="line-number">24</span><br><span class="line-number">25</span><br><span class="line-number">26</span><br><span class="line-number">27</span><br></div></div><p>在这个具体示例中，模型工作了 12 步之后才判定自己已准备好提交。随后任务的测试成功运行，验证了模型的解决方案确实解决了该问题。有些任务在模型提交解决方案之前需要超过 100 轮；而在另一些任务中，模型会持续尝试，直到耗尽上下文。</p><p>对比更新后的 Claude 3.5 Sonnet 与旧模型的尝试记录可以发现，更新后的 3.5 Sonnet 自我纠正更为频繁。它还展现出尝试多种不同解决方案的能力，而不是卡在同一个错误上反复重犯。</p><h2 id="挑战" tabindex="-1">挑战 <a class="header-anchor" href="#挑战" aria-label="Permalink to &quot;挑战&quot;">​</a></h2><p>SWE-bench Verified 是一个强大的评测，但它的运行也比简单的单轮评测更为复杂。以下是我们在使用它时遇到的一些挑战——其他 AI 开发者可能也会遇到。</p><ol><li><strong>时长与高昂的令牌成本。</strong> 上述示例来自一个在 12 步内成功完成的案例。然而，许多成功的运行需要模型进行数百次交互才能解决，且消耗超过 10 万个令牌。更新后的 Claude 3.5 Sonnet 非常坚韧：只要有足够的时间，它通常能找到解决问题的方法，但这可能成本高昂；</li><li><strong>评分。</strong> 在检查失败的任务时，我们发现了模型行为正确，但存在环境设置问题，或安装补丁被应用两次的问题的情况。解决这些系统性问题对于准确了解 AI 智能体的性能至关重要。</li><li><strong>隐藏测试。</strong> 由于模型无法看到用于评分的测试，它常常在任务实际失败时“认为”自己已经成功。其中一些失败是因为模型在错误的抽象层次上解决了问题（打补丁而非进行更深层次的重构）。其他失败则显得不那么公平：它们解决了问题，但与原始任务的单元测试不匹配。</li><li><strong>多模态。</strong> 尽管更新后的 Claude 3.5 Sonnet 具备出色的视觉和多模态能力，但我们并未实现让其查看保存到文件系统或作为 URL 引用的文件的功能。这使得调试某些任务（尤其是来自 Matplotlib 的任务）特别困难，也容易导致模型产生幻觉。开发人员在这方面显然还有很大的改进空间——SWE-bench 已经推出了一项专注于多模态任务的新<a href="https://www.swebench.com/multimodal.html" target="_blank" rel="noreferrer">评估</a>。我们期待看到开发人员在不久的将来使用 Claude 在此评估中获得更高的分数。</li></ol><p>升级后的 Claude 3.5 Sonnet 在 SWE-bench Verified 上达到了 49% 的成绩，超过了之前的最佳水平（45%），且仅使用了简单的提示和两个通用工具。我们相信，使用新版 Claude 3.5 Sonnet 的开发人员将很快找到新的、更好的方法来提高 SWE-bench 分数，超越我们在此初步展示的成果。</p></div></div></main><footer class="VPDocFooter" data-v-39a288b8 data-v-e257564d><!--[--><!--]--><div class="edit-info" data-v-e257564d><!----><div class="last-updated" data-v-e257564d><p class="VPLastUpdated" data-v-e257564d data-v-e98dd255>最后更新: <time datetime="2026-12-04T07:55:15.000Z" data-v-e98dd255></time></p></div></div><nav class="prev-next" aria-labelledby="doc-footer-aria-label" data-v-e257564d><span class="visually-hidden" id="doc-footer-aria-label" data-v-e257564d>Pager</span><div class="pager" data-v-e257564d><a class="VPLink link pager-link prev" href="/Li6Daily/Anthropic/01.%E6%9E%84%E5%BB%BA%E9%AB%98%E6%95%88%E7%9A%84AI%E6%99%BA%E8%83%BD%E4%BD%93" data-v-e257564d><!--[--><span class="desc" data-v-e257564d>Previous page</span><span class="title" data-v-e257564d>构建高效的 AI 智能体</span><!--]--></a></div><div class="pager" data-v-e257564d><a class="VPLink link pager-link next" href="/Li6Daily/Anthropic/03.multi-agent-research-system" data-v-e257564d><!--[--><span class="desc" data-v-e257564d>Next page</span><span class="title" data-v-e257564d>我们如何构建多智能体研究系统</span><!--]--></a></div></nav></footer><!--[--><!--[--><!--[--><!--[--><!--]--><!--[--><!--[--><!--]--><div class="tk-article-update"><div class="tk-article-update__title flx-align-center"><i class="tk-icon edit-icon" style="--icon-color-hover:var(--tk-theme-color);" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+    <path
+      fill="currentColor"
+      d="m199.04 672.64 193.984 112 224-387.968-193.92-112-224 388.032zm-23.872 60.16 32.896 148.288 144.896-45.696zM455.04 229.248l193.92 112 56.704-98.112-193.984-112-56.64 98.112zM104.32 708.8l384-665.024 304.768 175.936L409.152 884.8h.064l-248.448 78.336zm384 254.272v-64h448v64h-448z"
+    ></path>
+  </svg></i><a href="/Li6Daily/@pages/archivesPage" class="hover-color" aria-label="最近更新">最近更新</a></div><ul><!--[--><li class="flx-center"><span class="tk-article-update--num" aria-hidden="true">01</span><div class="tk-article-update__content"><a href="/Li6Daily/AI/13.Agent设计模式/HarnessEngineering论文翻译" class="flx-1 hover-color sle" aria-label="Harness Engineering：编码智能体的解剖、架构与演化（十一系统源码研究·全文翻译）"><span class="tk-article-title" aria-label="文章标题"><!--v-if--><!--[--><!--[-->Harness Engineering：编码智能体的解剖、架构与演化（十一系统源码研究·全文翻译）<!--]--><!--]--><!--v-if--></span></a><span class="tk-article-update__content--date">2026-12-03</span></div></li><li class="flx-center"><span class="tk-article-update--num" aria-hidden="true">02</span><div class="tk-article-update__content"><a href="/Li6Daily/AI/13.Agent设计模式/拆解CodexCLI架构" class="flx-1 hover-color sle" aria-label="拆解 Codex CLI：一个把沙箱当默认姿态的 Rust Harness"><span class="tk-article-title" aria-label="文章标题"><!--v-if--><!--[--><!--[-->拆解 Codex CLI：一个把沙箱当默认姿态的 Rust Harness<!--]--><!--]--><!--v-if--></span></a><span class="tk-article-update__content--date">2026-12-02</span></div></li><li class="flx-center"><span class="tk-article-update--num" aria-hidden="true">03</span><div class="tk-article-update__content"><a href="/Li6Daily/AI/13.Agent设计模式/拆解GeminiCLI架构" class="flx-1 hover-color sle" aria-label="拆解 Gemini CLI：异步生成器、状态机调度与&quot;能力门控&quot;的提示"><span class="tk-article-title" aria-label="文章标题"><!--v-if--><!--[--><!--[-->拆解 Gemini CLI：异步生成器、状态机调度与&quot;能力门控&quot;的提示<!--]--><!--]--><!--v-if--></span></a><span class="tk-article-update__content--date">2026-12-02</span></div></li><li class="flx-center"><span class="tk-article-update--num" aria-hidden="true"></span><div class="tk-article-update__content"><a href="/Li6Daily/@pages/archivesPage" class="flx-1 hover-color sle" aria-label="更多文章 &gt;"><span class="tk-article-title" aria-label="文章标题"><!--v-if--><!--[--><!--[-->更多文章 &gt;<!--]--><!--]--><!--v-if--></span></a><!--v-if--></div></li><!--]--></ul></div><!--[--><!--]--><!--]--><!--v-if--><!-- 评论区 --><!--v-if--><!--]--><!--]--><!--]--></div></div></div><!--[--><!--]--></div></div><!----><!--[--><!--]--></div><!--]--></div>
+    
+    
+  </body>
+</html>
