@@ -19,6 +19,13 @@ export const teekConfig = defineTeekConfig({
       ignoreIndexMd: true, // 是否忽略每个目录下的 index.md 文件
       collapsed: false, // 是否默认折叠侧边栏
     }, // sidebar 插件配置项
+    // 目录页插件（catalogue）会把存放配图的 assets / images 目录当成子目录列出，
+    // ignoreList 只控制哪些目录能生成目录页，条目本身要靠 catalogueItemResolved 过滤掉
+    catalogueOption: {
+      ignoreList: ["assets", "images", "demo"],
+      catalogueItemResolved: (items) =>
+        items.filter((item) => !["assets", "images", "demo"].includes(String(item.title).trim())),
+    },
   },
   sidebarTrigger: true, // 启用侧边栏触发器
   teekTheme: true,

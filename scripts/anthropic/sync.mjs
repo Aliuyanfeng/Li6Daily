@@ -180,7 +180,7 @@ async function syncOne(post, { config, dryRun }) {
 
   const body = await translateMarkdown(markdown, { config, title: post.title, log });
 
-  const fileName = `${post.date}.${post.slug}.md`;
+  const fileName = `${await nextIndex()}.${post.slug}.md`;
   const filePath = path.join(CATEGORY_DIR, fileName);
   await fs.writeFile(
     filePath,
@@ -190,6 +190,20 @@ async function syncOne(post, { config, dryRun }) {
 
   log(`  已写入 src/Anthropic/${fileName}`);
   return { status: "written", file: fileName };
+}
+
+/**
+ * 目录页/侧边栏插件把文件名前缀当序号用，同一年份的日期前缀（2025-01-06）会被解析成
+ * 同一个序号 2025，从而互相覆盖、只剩一篇。这里统一改用递增序号。
+ */
+async function nextIndex() {
+  const files = await fs.readdir(CATEGORY_DIR).catch(() => []);
+  let max = 0;
+  for (const name of files) {
+    const matched = name.match(/^(\d{2,})\./);
+    if (matched) max = Math.max(max, Number(matched[1]));
+  }
+  return String(max + 1).padStart(2, "0");
 }
 
 async function main() {

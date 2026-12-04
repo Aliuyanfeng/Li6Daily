@@ -393,6 +393,6 @@ Guardian 的超时、格式错误、拒绝熔断，execpolicy 的三种决策，
 > - 上游底座：[拆解 Pi：一个只做四层楼的 Coding Agent 底座](./拆解PiAgent架构.md)
 > - 同系列：[拆解 ZCode](./拆解ZCode架构实现.md) / [拆解 DeepSeek Harness](./拆解DeepSeekHarness架构.md) / [拆解 MiniMax Code](./拆解MiniMaxCode架构.md)
 > - 横评与理论：[Harness Engineering：十一系统源码研究（译文）](./HarnessEngineering论文翻译.md)
-> - 设计模式层：[构建高效的 AI 智能体](../../Anthropic/构建高效的AI智能体.md)
+> - 设计模式层：[构建高效的 AI 智能体](../../Anthropic/01.构建高效的AI智能体.md)
 >
 > **来源说明**：crate 结构、入口划分、`Op`/`EventMsg` 协议、`SpawnAgentForkMode`、`execpolicy` 规则形态、沙箱三平台实现、compaction 双路径、memories 管道，取自 `codex-rs` 工作区（`cli/src/main.rs`、`core/src/thread_manager.rs`、`core/src/codex_thread.rs`、`core/src/session/`、`core/src/compact*.rs`、`protocol/src/protocol.rs`、`execpolicy/`、`sandboxing/`、`hooks/`）与 DeepWiki 的 crate 综述；提示代际对比、四层安全模型、工具形态与补丁 DSL 细节，交叉验证自 arXiv 2609.00006。基准版本 `rust-v0.144.1`，实现随版本演进。
