@@ -1,0 +1,10 @@
+{
+  "_comment": "列表页里仍然存在、但已经无法同步的文章。自动挑选待同步文章时会跳过这些 slug；用 --slug 显式指定时仍会尝试（只告警）。新增条目请写清原因并保留日期，便于日后复查是否需要移除。",
+  "slugs": [
+    {
+      "slug": "claude-code-best-practices",
+      "reason": "原文已迁移至 https://code.claude.com/docs/en/best-practices（308 跳转），页面不再是 data-article-body 结构，抓不到正文",
+      "addedAt": "2026-12-04"
+    }
+  ]
+}

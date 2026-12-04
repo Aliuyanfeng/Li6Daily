@@ -13,6 +13,11 @@
  *   node scripts/anthropic/sync.mjs --all          # 不限数量（首次回填可用）
  *   node scripts/anthropic/sync.mjs --force        # 已存在也重新翻译
  *
+ * 跳过名单：scripts/anthropic/skip-slugs.json
+ *   收录「列表页里还有、但已经同步不了」的文章（例如原文迁走、正文结构变化）。
+ *   这些 slug 会被自动排除在待同步队列之外，避免每次同步都撞在同一个失败项上。
+ *   --slug 显式指定时仍会尝试（只告警），便于排查。
+ *
  * 翻译相关环境变量见 scripts/anthropic/translate.mjs。
  */
 
@@ -25,6 +30,7 @@ import { resolveLlmConfig, translateMarkdown, translateTitle } from "./translate
 const ROOT = path.resolve(fileURLToPath(new URL("../..", import.meta.url)));
 const CATEGORY_DIR = path.join(ROOT, "src", "Anthropic");
 const IMAGES_DIR = path.join(CATEGORY_DIR, "images");
+const SKIP_LIST_FILE = path.join(ROOT, "scripts", "anthropic", "skip-slugs.json");
 const INDEX_URL = "https://www.anthropic.com/engineering";
 const UA =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36";
@@ -83,6 +89,35 @@ export function parseEngineeringPosts(html) {
   }
 
   return [...posts.values()].sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+}
+
+/**
+ * 读跳过名单（scripts/anthropic/skip-slugs.json）。
+ * 文件不存在或格式不对时只告警并返回空数组，绝不因此中断同步。
+ */
+async function readSkipList() {
+  let raw;
+  try {
+    raw = await fs.readFile(SKIP_LIST_FILE, "utf8");
+  } catch (error) {
+    if (error.code !== "ENOENT") log(`[warn] 跳过名单读取失败，本次不使用：${error.message}`);
+    return [];
+  }
+
+  try {
+    // 用记事本等编辑器保存时可能带上 BOM，JSON.parse 会因此失败
+    const doc = JSON.parse(raw.replace(/^\uFEFF/, ""));
+    if (!Array.isArray(doc?.slugs)) {
+      log("[warn] 跳过名单缺少 slugs 数组，本次不使用。");
+      return [];
+    }
+    return doc.slugs
+      .map((item) => (typeof item === "string" ? { slug: item, reason: "" } : item))
+      .filter((item) => item?.slug);
+  } catch (error) {
+    log(`[warn] 跳过名单不是合法 JSON，本次不使用：${error.message}`);
+    return [];
+  }
 }
 
 /** 读已有文章，收集 sourceSlug → 文件路径 */
@@ -183,11 +218,30 @@ async function main() {
   const existing = await readExisting();
   log(`本地已有 ${existing.size} 篇`);
 
+  const skipList = await readSkipList();
+  const skipMap = new Map(skipList.map((item) => [item.slug, item]));
+
   let pending = posts.filter((post) => args.force || !existing.has(post.slug));
 
   if (args.slug) {
     pending = posts.filter((post) => post.slug === args.slug);
     if (!pending.length) throw new Error(`列表中没有 slug 为 ${args.slug} 的文章`);
+    if (skipMap.has(args.slug)) {
+      const reason = skipMap.get(args.slug).reason;
+      log(`[warn] ${args.slug} 在跳过名单里${reason ? `（${reason}）` : ""}，但本次是显式指定，仍然尝试。`);
+    }
+  } else {
+    // 自动挑选时，把已知同步不了的 slug 排除掉，否则它会一直占着队列头部
+    const skipped = pending.filter((post) => skipMap.has(post.slug));
+    pending = pending.filter((post) => !skipMap.has(post.slug));
+
+    if (skipped.length) {
+      log(`\n跳过名单忽略 ${skipped.length} 篇：`);
+      skipped.forEach((post) => {
+        const reason = skipMap.get(post.slug).reason;
+        log(`  - ${post.slug}${reason ? `（${reason}）` : ""}`);
+      });
+    }
   }
 
   if (!pending.length) {
