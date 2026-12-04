@@ -1,0 +1,230 @@
+#!/usr/bin/env node
+/**
+ * 同步 Anthropic 工程博客（https://www.anthropic.com/engineering）：
+ *   1. 抓取列表页，取出 category 为 Engineering 的文章
+ *   2. 对比 src/Anthropic/ 下已有文章（按 frontmatter 的 sourceSlug）
+ *   3. 对新文章：抓正文 → 转 Markdown → 下载图片 → 翻译 → 写入 src/Anthropic/
+ *
+ * 用法：
+ *   node scripts/anthropic/sync.mjs                # 最多同步 3 篇新文章
+ *   node scripts/anthropic/sync.mjs --dry-run      # 只列出将要同步的文章
+ *   node scripts/anthropic/sync.mjs --slug xxx     # 只同步指定 slug
+ *   node scripts/anthropic/sync.mjs --limit 10     # 调整本次上限
+ *   node scripts/anthropic/sync.mjs --all          # 不限数量（首次回填可用）
+ *   node scripts/anthropic/sync.mjs --force        # 已存在也重新翻译
+ *
+ * 翻译相关环境变量见 scripts/anthropic/translate.mjs。
+ */
+
+import fs from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { extractArticleHtml, toMarkdown, localizeImages } from "./convert.mjs";
+import { resolveLlmConfig, translateMarkdown, translateTitle } from "./translate.mjs";
+
+const ROOT = path.resolve(fileURLToPath(new URL("../..", import.meta.url)));
+const CATEGORY_DIR = path.join(ROOT, "src", "Anthropic");
+const IMAGES_DIR = path.join(CATEGORY_DIR, "images");
+const INDEX_URL = "https://www.anthropic.com/engineering";
+const UA =
+  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36";
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+function log(message = "") {
+  console.log(message);
+}
+
+function parseArgs(argv) {
+  const args = { limit: 3, dryRun: false, force: false, slug: "", all: false, model: "" };
+  for (let i = 0; i < argv.length; i++) {
+    const arg = argv[i];
+    if (arg === "--dry-run") args.dryRun = true;
+    else if (arg === "--force") args.force = true;
+    else if (arg === "--all") args.all = true;
+    else if (arg === "--slug") args.slug = argv[++i] || "";
+    else if (arg === "--model") args.model = argv[++i] || "";
+    else if (arg === "--limit") args.limit = Number(argv[++i]) || args.limit;
+    else if (arg === "--help" || arg === "-h") args.help = true;
+  }
+  return args;
+}
+
+async function fetchText(url) {
+  const res = await fetch(url, {
+    headers: { "user-agent": UA, accept: "text/html" },
+    signal: AbortSignal.timeout(60_000),
+  });
+  if (!res.ok) throw new Error(`请求失败 ${res.status}：${url}`);
+  return res.text();
+}
+
+/**
+ * 列表页的卡片数据内嵌在 RSC payload 里（JSON 被转义过），
+ * 这里直接按字段名抽取，比解析 DOM 稳。
+ */
+export function parseEngineeringPosts(html) {
+  const re =
+    /\\"title\\":\\"((?:[^\\]|\\.)*?)\\",\\"slug\\":\{\\"current\\":\\"([^\\]+)\\"\},\\"articleType\\":\\"([^\\]+)\\",\\"publishedOn\\":\\"([^\\]+)\\",\\"category\\":\\"([^\\]+)\\"/g;
+
+  const posts = new Map();
+  let match;
+  while ((match = re.exec(html))) {
+    const [, title, slug, type, publishedOn, category] = match;
+    if (category !== "Engineering") continue;
+    if (!posts.has(slug)) {
+      posts.set(slug, {
+        slug,
+        type,
+        title: title.replace(/\\"/g, '"').trim(),
+        date: publishedOn,
+      });
+    }
+  }
+
+  return [...posts.values()].sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+}
+
+/** 读已有文章，收集 sourceSlug → 文件路径 */
+async function readExisting() {
+  const files = await fs.readdir(CATEGORY_DIR).catch(() => []);
+  const map = new Map();
+
+  for (const name of files) {
+    if (!name.endsWith(".md") || name === "index.md") continue;
+    const file = path.join(CATEGORY_DIR, name);
+    const head = (await fs.readFile(file, "utf8")).slice(0, 2000);
+    const slug =
+      head.match(/^sourceSlug:\s*["']?([^"'\r\n]+)["']?\s*$/m)?.[1]?.trim() ||
+      head.match(/^source:\s*["']?https?:\/\/[^\s"']*\/research\/([^"'\s/]+)/m)?.[1]?.trim() ||
+      "";
+    if (slug) map.set(slug, { file, name });
+  }
+
+  return map;
+}
+
+function yamlString(value) {
+  return JSON.stringify(String(value).replace(/\s+/g, " ").trim());
+}
+
+function buildDocument({ titleZh, titleEn, date, slug, body }) {
+  const source = `${INDEX_URL}/${slug}`;
+  return `---
+title: ${yamlString(titleZh)}
+date: ${date}
+categories:
+  - Anthropic
+source: ${source}
+sourceTitle: ${yamlString(titleEn)}
+sourceSlug: ${slug}
+---
+
+> 本文译自 Anthropic 工程博客《${titleEn}》：${source}
+> 原文版权归 Anthropic 所有，译文仅供学习交流，如有出入以原文为准。
+
+${body}
+`;
+}
+
+async function syncOne(post, { config, dryRun }) {
+  log(`\n→ ${post.date}  ${post.title}`);
+  log(`  ${INDEX_URL}/${post.slug}`);
+
+  if (dryRun) return { status: "planned" };
+
+  const html = await fetchText(`${INDEX_URL}/${post.slug}`);
+  await sleep(1000);
+
+  const articleHtml = extractArticleHtml(html);
+  let markdown = toMarkdown(articleHtml);
+  markdown = await localizeImages(markdown, { slug: post.slug, imagesRoot: IMAGES_DIR, log });
+
+  const titleZh = await translateTitle(post.title, config);
+  log(`  标题：${titleZh}`);
+
+  const body = await translateMarkdown(markdown, { config, title: post.title, log });
+
+  const fileName = `${post.date}.${post.slug}.md`;
+  const filePath = path.join(CATEGORY_DIR, fileName);
+  await fs.writeFile(
+    filePath,
+    buildDocument({ titleZh, titleEn: post.title, date: post.date, slug: post.slug, body }),
+    "utf8",
+  );
+
+  log(`  已写入 src/Anthropic/${fileName}`);
+  return { status: "written", file: fileName };
+}
+
+async function main() {
+  const args = parseArgs(process.argv.slice(2));
+
+  if (args.help) {
+    log(
+      "node scripts/anthropic/sync.mjs [--dry-run] [--slug <slug>] [--limit N] [--all] [--force] [--model <id>]",
+    );
+    return;
+  }
+
+  const config = args.dryRun ? null : resolveLlmConfig(process.env, { model: args.model });
+  if (!config && !args.dryRun) {
+    throw new Error(
+      "缺少翻译接口配置：请设置 LLM_API_KEY（可选 LLM_BASE_URL / LLM_MODEL），或 DEEPSEEK_API_KEY / OPENAI_API_KEY。",
+    );
+  }
+  if (config) log(`翻译模型：${config.model}（来自 ${config.source}）`);
+
+  log(`抓取列表：${INDEX_URL}`);
+  const posts = parseEngineeringPosts(await fetchText(INDEX_URL));
+  if (!posts.length) throw new Error("没有从列表页解析到任何 Engineering 文章，页面结构可能已变化。");
+  log(`列表中共 ${posts.length} 篇工程博客`);
+
+  const existing = await readExisting();
+  log(`本地已有 ${existing.size} 篇`);
+
+  let pending = posts.filter((post) => args.force || !existing.has(post.slug));
+
+  if (args.slug) {
+    pending = posts.filter((post) => post.slug === args.slug);
+    if (!pending.length) throw new Error(`列表中没有 slug 为 ${args.slug} 的文章`);
+  }
+
+  if (!pending.length) {
+    log("没有新文章，本次无需同步。");
+    return;
+  }
+
+  const limit = args.all ? pending.length : Math.max(1, args.limit);
+  const batch = pending.slice(0, limit);
+
+  log(`\n待同步 ${pending.length} 篇，本次处理 ${batch.length} 篇：`);
+  batch.forEach((post) => log(`  - ${post.date}  ${post.slug}  ${post.title}`));
+
+  const results = [];
+  for (const post of batch) {
+    try {
+      results.push(await syncOne(post, { config, dryRun: args.dryRun }));
+    } catch (error) {
+      log(`  失败：${error.message}`);
+      results.push({ status: "failed", slug: post.slug });
+    }
+  }
+
+  const written = results.filter((r) => r.status === "written").length;
+  const failed = results.filter((r) => r.status === "failed").length;
+  const planned = results.filter((r) => r.status === "planned").length;
+
+  log(
+    `\n完成：写入 ${written} 篇，计划 ${planned} 篇，失败 ${failed} 篇${
+      pending.length > batch.length ? `，剩余 ${pending.length - batch.length} 篇留待下次` : ""
+    }`,
+  );
+
+  if (failed) process.exitCode = 1;
+}
+
+main().catch((error) => {
+  console.error(`\n同步失败：${error.message}`);
+  process.exit(1);
+});

@@ -1,0 +1,93 @@
+# 每天检查 Anthropic 工程博客是否有新文章，有则翻译并发布
+name: Sync Anthropic Engineering Blog
+
+on:
+  schedule:
+    # 每天 01:00 UTC（北京时间 09:00）
+    - cron: "0 1 * * *"
+  workflow_dispatch:
+    inputs:
+      slug:
+        description: 只同步指定 slug（留空则按列表顺序处理）
+        required: false
+        default: ""
+      limit:
+        description: 本次最多同步几篇
+        required: false
+        default: "3"
+      dry_run:
+        description: 只列出待同步文章，不抓取不翻译
+        type: boolean
+        required: false
+        default: false
+
+env:
+  DEPLOY_PLATFORM: "github"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pages-deploy
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Sync and translate
+        id: sync
+        # 单篇失败不影响其它篇已写入的内容，最后再统一判定失败
+        continue-on-error: true
+        env:
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+          LLM_BASE_URL: ${{ secrets.LLM_BASE_URL }}
+          LLM_MODEL: ${{ secrets.LLM_MODEL }}
+          INPUT_SLUG: ${{ inputs.slug }}
+          INPUT_LIMIT: ${{ inputs.limit }}
+          INPUT_DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          ARGS=()
+          if [ -n "$INPUT_SLUG" ]; then ARGS+=(--slug "$INPUT_SLUG"); fi
+          if [ -n "$INPUT_LIMIT" ]; then ARGS+=(--limit "$INPUT_LIMIT"); fi
+          if [ "$INPUT_DRY_RUN" = "true" ]; then ARGS+=(--dry-run); fi
+          node scripts/anthropic/sync.mjs "${ARGS[@]}"
+
+      - name: Build
+        if: ${{ inputs.dry_run != true }}
+        run: npm run docs:build
+
+      - name: Commit
+        if: ${{ inputs.dry_run != true }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/Anthropic
+          if git diff --cached --quiet; then
+            echo "没有新增内容，跳过提交"
+            exit 0
+          fi
+          git commit -m "docs(anthropic): 同步工程博客译文 $(date -u +%F)"
+          git push
+
+      - name: Deploy
+        if: ${{ inputs.dry_run != true }}
+        uses: peaceiris/actions-gh-pages@v3
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: .vitepress/dist
+
+      - name: Fail if sync had errors
+        if: ${{ steps.sync.outcome == 'failure' }}
+        run: exit 1
