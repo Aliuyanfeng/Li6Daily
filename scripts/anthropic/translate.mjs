@@ -8,6 +8,10 @@
  *   3. DEEPSEEK_API_KEY   —— https://api.deepseek.com/v1
  *   4. OPENAI_API_KEY + OPENAI_BASE_URL
  *
+ * 环境变量解析：以上变量都会先查进程环境，再查 <DSH_HOME>/.env（通常是 ~/.dsh/.env）。
+ * 因此只要把密钥写在 ~/.dsh/.env 里（例如 MAGPIE_GATEWAY_KEY），
+ * 不设置任何环境变量也能直接跑，定时任务无需额外注入。
+ *
  * 说明：DSH 界面里「选中的模型」保存在渲染进程本地，脚本读不到；
  * 未指定模型时用 provider 模型列表的第一个（magpie 下是 group/auto-deepseek-v4-1-flash）。
  */
@@ -30,10 +34,61 @@ const SYSTEM_PROMPT = `你是 Anthropic 官方工程博客（engineering blog）
 const REQUEST_TIMEOUT_MS = 180_000;
 const MAX_CHUNK_CHARS = 2600;
 
+/** DSH 主目录：优先 DSH_HOME，否则 ~/.dsh */
+export function dshHome(env = process.env) {
+  return env.DSH_HOME || path.join(os.homedir(), ".dsh");
+}
+
+/**
+ * 解析 KEY=VALUE 形式的 .env（支持 export 前缀、单双引号、# 注释）。
+ * 文件不存在或读不动时返回空对象，不抛错。
+ */
+export function readEnvFile(file) {
+  let text;
+  try {
+    text = fs.readFileSync(file, "utf8");
+  } catch {
+    return {};
+  }
+
+  const result = {};
+  for (const rawLine of text.split(/\r?\n/)) {
+    const line = rawLine.trim();
+    if (!line || line.startsWith("#")) continue;
+
+    const m = line.match(/^(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)$/);
+    if (!m) continue;
+
+    let value = m[2].trim();
+    const quoted =
+      value.length >= 2 &&
+      ((value.startsWith('"') && value.endsWith('"')) || (value.startsWith("'") && value.endsWith("'")));
+    if (quoted) {
+      value = value.slice(1, -1);
+    } else {
+      // 未加引号时，行内 " #" 之后视为注释
+      const hash = value.indexOf(" #");
+      if (hash !== -1) value = value.slice(0, hash).trim();
+    }
+    result[m[1]] = value;
+  }
+
+  return result;
+}
+
+/**
+ * 合并 DSH 的 ~/.dsh/.env 与进程环境。
+ * 进程环境优先，保证显式设置的变量永远覆盖文件里的值。
+ */
+export function resolveEnv(env = process.env) {
+  return { ...readEnvFile(path.join(dshHome(env), ".env")), ...env };
+}
+
 /** 读取 DSH 配置里第一个可用的 OpenAI 兼容 provider（本地网关） */
 export function readDshProvider(env = process.env) {
-  const home = env.DSH_HOME || path.join(os.homedir(), ".dsh");
-  const file = path.join(home, "settings.yaml");
+  // DSH 的密钥通常只写在 ~/.dsh/.env 里，不一定会进到当前进程环境
+  const effective = resolveEnv(env);
+  const file = path.join(dshHome(effective), "settings.yaml");
   if (!fs.existsSync(file)) return null;
 
   let doc;
@@ -48,7 +103,7 @@ export function readDshProvider(env = process.env) {
 
   for (const [name, provider] of Object.entries(providers)) {
     if (provider?.api !== "openai-completions" || !provider.baseURL) continue;
-    const apiKey = provider.apiKeyEnv ? env[provider.apiKeyEnv] : "";
+    const apiKey = provider.apiKeyEnv ? effective[provider.apiKeyEnv] : "";
     if (!apiKey) continue;
     return {
       name,
@@ -62,12 +117,14 @@ export function readDshProvider(env = process.env) {
 }
 
 export function resolveLlmConfig(env = process.env, { model: modelArg = "" } = {}) {
-  const model = (modelArg || env.LLM_MODEL || env.DSH_MODEL || "").trim();
+  // 允许只把密钥写在 ~/.dsh/.env，进程环境里什么都没有
+  const effective = resolveEnv(env);
+  const model = (modelArg || effective.LLM_MODEL || effective.DSH_MODEL || "").trim();
 
-  if (env.LLM_API_KEY) {
+  if (effective.LLM_API_KEY) {
     return {
-      apiKey: env.LLM_API_KEY,
-      baseUrl: (env.LLM_BASE_URL || "https://api.deepseek.com/v1").replace(/\/+$/, ""),
+      apiKey: effective.LLM_API_KEY,
+      baseUrl: (effective.LLM_BASE_URL || "https://api.deepseek.com/v1").replace(/\/+$/, ""),
       model: model || "deepseek-chat",
       source: "LLM_*",
     };
@@ -89,18 +146,18 @@ export function resolveLlmConfig(env = process.env, { model: modelArg = "" } = {
     };
   }
 
-  if (env.DEEPSEEK_API_KEY) {
+  if (effective.DEEPSEEK_API_KEY) {
     return {
-      apiKey: env.DEEPSEEK_API_KEY,
+      apiKey: effective.DEEPSEEK_API_KEY,
       baseUrl: "https://api.deepseek.com/v1",
       model: model || "deepseek-chat",
       source: "DEEPSEEK_API_KEY",
     };
   }
-  if (env.OPENAI_API_KEY) {
+  if (effective.OPENAI_API_KEY) {
     return {
-      apiKey: env.OPENAI_API_KEY,
-      baseUrl: (env.OPENAI_BASE_URL || "https://api.openai.com/v1").replace(/\/+$/, ""),
+      apiKey: effective.OPENAI_API_KEY,
+      baseUrl: (effective.OPENAI_BASE_URL || "https://api.openai.com/v1").replace(/\/+$/, ""),
       model: model || "gpt-4o-mini",
       source: "OPENAI_*",
     };
