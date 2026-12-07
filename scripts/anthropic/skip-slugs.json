@@ -5,6 +5,11 @@
       "slug": "claude-code-best-practices",
       "reason": "原文已迁移至 https://code.claude.com/docs/en/best-practices（308 跳转），页面不再是 data-article-body 结构，抓不到正文",
       "addedAt": "2026-12-04"
+    },
+    {
+      "slug": "effective-harnesses-for-long-running-agents",
+      "reason": "该页 DOM 结构与其它文章不同，data-article-body 与 <article> 兜底都抓不到正文，产物是整页 RSC payload（导航栏 JSON，150+ KB），标题会变成「工程 \\ Anthropic」。已连续三次产出垃圾文件（11/13/16 号），先跳过止损",
+      "addedAt": "2026-12-07"
     }
   ]
 }
