@@ -24,7 +24,14 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { extractArticleHtml, toMarkdown, localizeImages } from "./convert.mjs";
+import {
+  extractArticleHtml,
+  extractPageTitle,
+  hasJunkMarkers,
+  isJunkText,
+  toMarkdown,
+  localizeImages,
+} from "./convert.mjs";
 import { resolveLlmConfig, translateMarkdown, translateTitle } from "./translate.mjs";
 
 const ROOT = path.resolve(fileURLToPath(new URL("../..", import.meta.url)));
@@ -66,26 +73,53 @@ async function fetchText(url) {
 }
 
 /**
- * 列表页的卡片数据内嵌在 RSC payload 里（JSON 被转义过），
- * 这里直接按字段名抽取，比解析 DOM 稳。
+ * 在 slug 块附近找该卡片的 title。
+ * title 字段与 slug 块的相对位置不固定，这里按「距离最近」挑一个，
+ * 并拒绝混入 RSC payload 的超长/含特征串结果。
+ */
+function findNearbyTitle(html, blockStart, blockLength) {
+  const windowStart = Math.max(0, blockStart - 4000);
+  const windowEnd = Math.min(html.length, blockStart + blockLength + 2000);
+  const window = html.slice(windowStart, windowEnd);
+  const anchor = blockStart - windowStart;
+
+  const candidates = [];
+  const re = /\\"title\\":\\"([^"\\]{0,300})\\"/g;
+  let match;
+  while ((match = re.exec(window))) {
+    candidates.push({ title: match[1].trim(), distance: Math.abs(match.index - anchor) });
+  }
+  if (!candidates.length) return "";
+
+  candidates.sort((a, b) => a.distance - b.distance);
+  const best = candidates[0].title;
+  return isJunkText(best) ? "" : best;
+}
+
+/**
+ * 列表页的卡片数据内嵌在 RSC payload 里（JSON 被转义过）。
+ * slug → articleType → publishedOn → category 这几个字段在 payload 中是连续的，
+ * 但 title 的位置并不固定：早先按「title 紧跟 slug」写死的非贪婪正则会跨字段
+ * 一路吞到下一个 slug，把整段导航数据当成标题（effective-harnesses 的卡片就是这样）。
+ * 因此这里只依赖稳定的 slug 块，title 单独在邻域窗口里查找。
  */
 export function parseEngineeringPosts(html) {
-  const re =
-    /\\"title\\":\\"((?:[^\\]|\\.)*?)\\",\\"slug\\":\{\\"current\\":\\"([^\\]+)\\"\},\\"articleType\\":\\"([^\\]+)\\",\\"publishedOn\\":\\"([^\\]+)\\",\\"category\\":\\"([^\\]+)\\"/g;
+  const blockRe =
+    /\\"slug\\":\{\\"current\\":\\"([^\\]+)\\"\},\\"articleType\\":\\"([^\\]+)\\",\\"publishedOn\\":\\"([^\\]+)\\",\\"category\\":\\"([^\\]+)\\"/g;
 
   const posts = new Map();
   let match;
-  while ((match = re.exec(html))) {
-    const [, title, slug, type, publishedOn, category] = match;
+  while ((match = blockRe.exec(html))) {
+    const [block, slug, type, publishedOn, category] = match;
     if (category !== "Engineering") continue;
-    if (!posts.has(slug)) {
-      posts.set(slug, {
-        slug,
-        type,
-        title: title.replace(/\\"/g, '"').trim(),
-        date: publishedOn,
-      });
-    }
+    if (posts.has(slug)) continue;
+
+    posts.set(slug, {
+      slug,
+      type,
+      title: findNearbyTitle(html, match.index, block.length),
+      date: publishedOn,
+    });
   }
 
   return [...posts.values()].sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
@@ -163,7 +197,7 @@ ${body}
 }
 
 async function syncOne(post, { config, dryRun }) {
-  log(`\n→ ${post.date}  ${post.title}`);
+  log(`\n→ ${post.date}  ${post.slug}`);
   log(`  ${INDEX_URL}/${post.slug}`);
 
   if (dryRun) return { status: "planned" };
@@ -175,16 +209,26 @@ async function syncOne(post, { config, dryRun }) {
   let markdown = toMarkdown(articleHtml);
   markdown = await localizeImages(markdown, { slug: post.slug, imagesRoot: IMAGES_DIR, log });
 
-  const titleZh = await translateTitle(post.title, config);
+  // 列表页的 title 可能因 RSC 字段顺序变化而解析失败，以文章页的 og:title 为准
+  const pageTitle = extractPageTitle(html);
+  const titleEn = pageTitle || post.title;
+  if (isJunkText(titleEn)) {
+    throw new Error(`文章标题异常（${titleEn.slice(0, 80)}…），疑似抓取到导航/RSC 数据`);
+  }
+  if (!markdown.trim() || hasJunkMarkers(markdown)) {
+    throw new Error("正文疑似抓取到导航/RSC 数据，已中止写入");
+  }
+
+  const titleZh = await translateTitle(titleEn, config);
   log(`  标题：${titleZh}`);
 
-  const body = await translateMarkdown(markdown, { config, title: post.title, log });
+  const body = await translateMarkdown(markdown, { config, title: titleEn, log });
 
   const fileName = `${await nextIndex()}.${post.slug}.md`;
   const filePath = path.join(CATEGORY_DIR, fileName);
   await fs.writeFile(
     filePath,
-    buildDocument({ titleZh, titleEn: post.title, date: post.date, slug: post.slug, body }),
+    buildDocument({ titleZh, titleEn, date: post.date, slug: post.slug, body }),
     "utf8",
   );
 
@@ -292,7 +336,12 @@ async function main() {
   if (failed) process.exitCode = 1;
 }
 
-main().catch((error) => {
-  console.error(`\n同步失败：${error.message}`);
-  process.exit(1);
-});
+// 只在直接执行时运行：被 import（例如测试 parseEngineeringPosts）时不应触发同步
+const isDirectRun = !!process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+
+if (isDirectRun) {
+  main().catch((error) => {
+    console.error(`\n同步失败：${error.message}`);
+    process.exit(1);
+  });
+}

@@ -216,6 +216,65 @@ export function resolveNextImageUrl(src) {
   }
 }
 
+const ENTITY_MAP = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
+
+function decodeHtmlEntities(text) {
+  return text
+    .replace(/&#x([0-9a-f]+);/gi, (_, hex) => String.fromCodePoint(parseInt(hex, 16)))
+    .replace(/&#(\d+);/g, (_, dec) => String.fromCodePoint(Number(dec)))
+    .replace(/&([a-z]+);/gi, (whole, name) => ENTITY_MAP[name.toLowerCase()] ?? whole);
+}
+
+/**
+ * 从文章页 HTML 取真实标题，作为列表页解析结果的权威来源。
+ * 列表页的 RSC payload 字段顺序并不固定，按位置抽取 title 会跨字段误吞整段导航数据。
+ * 优先级：og:title → twitter:title → <title>（去掉 “\ Anthropic” 后缀）→ <h1>。
+ */
+export function extractPageTitle(html) {
+  const patterns = [
+    /<meta[^>]+property=["']og:title["'][^>]*content=["']([^"']+)["']/i,
+    /<meta[^>]+content=["']([^"']+)["'][^>]*property=["']og:title["']/i,
+    /<meta[^>]+name=["']twitter:title["'][^>]*content=["']([^"']+)["']/i,
+  ];
+  for (const re of patterns) {
+    const m = html.match(re);
+    if (m) {
+      const title = decodeHtmlEntities(m[1]).trim();
+      if (title) return title;
+    }
+  }
+
+  const docTitle = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
+  if (docTitle) {
+    const title = decodeHtmlEntities(docTitle[1])
+      .replace(/\s*\\\s*Anthropic\s*$/i, "")
+      .trim();
+    if (title && !isJunkText(title)) return title;
+  }
+
+  const h1 = html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i);
+  if (h1) {
+    const title = decodeHtmlEntities(h1[1].replace(/<[^>]+>/g, " "))
+      .replace(/\s+/g, " ")
+      .trim();
+    if (title && !isJunkText(title)) return title;
+  }
+
+  return "";
+}
+
+/** 文本里是否混入了 RSC payload / 导航数据的特征串 */
+export function hasJunkMarkers(text) {
+  return JUNK_MARKERS.some((marker) => String(text ?? "").includes(marker));
+}
+
+/** 判断一段短文本（标题之类）是否异常 */
+export function isJunkText(text, { maxLength = 300 } = {}) {
+  if (!text) return true;
+  if (text.length > maxLength) return true;
+  return hasJunkMarkers(text);
+}
+
 /** 从 Markdown 里取出所有图片地址（外链 + Next.js 代理路径） */
 function collectImageSources(md) {
   const found = new Set();
