@@ -3,17 +3,15 @@
  *
  * 配置来源（按优先级）：
  *   1. LLM_API_KEY + LLM_BASE_URL + LLM_MODEL
- *   2. DSH 本地网关：读 <DSH_HOME>/settings.yaml 里 api: openai-completions 的 provider，
- *      用它的 baseURL 与 apiKeyEnv 指向的密钥，模型由 --model / LLM_MODEL 指定
+ *   2. DSH 当前配置：
+ *      - 新版：profiles/<profile>/cordis.patch.yml 里 agent-default-model 指定的 provider
+ *        （llm-pi-ai.config.providers），密钥取自 <DSH_HOME>/.credentials.yaml 的 refs
+ *      - 旧版：<DSH_HOME>/settings.yaml 里 api: openai-completions 的 provider
  *   3. DEEPSEEK_API_KEY   —— https://api.deepseek.com/v1
  *   4. OPENAI_API_KEY + OPENAI_BASE_URL
  *
- * 环境变量解析：以上变量都会先查进程环境，再查 <DSH_HOME>/.env（通常是 ~/.dsh/.env）。
- * 因此只要把密钥写在 ~/.dsh/.env 里（例如 MAGPIE_GATEWAY_KEY），
- * 不设置任何环境变量也能直接跑，定时任务无需额外注入。
- *
- * 说明：DSH 界面里「选中的模型」保存在渲染进程本地，脚本读不到；
- * 未指定模型时用 provider 模型列表的第一个（magpie 下是 group/auto-deepseek-v4-1-flash）。
+ * 环境变量解析：以上变量都会先查进程环境，再查 <DSH_HOME>/.credentials.yaml 与
+ * <DSH_HOME>/.env，因此不设置任何环境变量也能直接用 DSH 当前的 provider 翻译。
  */
 
 import fs from "node:fs";
@@ -76,20 +74,70 @@ export function readEnvFile(file) {
   return result;
 }
 
+/** 读 DSH 的凭据文件（~/.dsh/.credentials.yaml）里的 refs 映射，失败返回空对象 */
+export function readCredentialsFile(file) {
+  let doc;
+  try {
+    doc = parseYaml(fs.readFileSync(file, "utf8"));
+  } catch {
+    return {};
+  }
+  const refs = doc?.refs;
+  if (!refs || typeof refs !== "object" || Array.isArray(refs)) return {};
+
+  const result = {};
+  for (const [key, value] of Object.entries(refs)) {
+    if (typeof value === "string" && value) result[key] = value;
+  }
+  return result;
+}
+
 /**
- * 合并 DSH 的 ~/.dsh/.env 与进程环境。
+ * 合并 DSH 的环境变量来源：
+ *   进程环境 > ~/.dsh/.credentials.yaml 的 refs > ~/.dsh/.env
  * 进程环境优先，保证显式设置的变量永远覆盖文件里的值。
  */
 export function resolveEnv(env = process.env) {
-  return { ...readEnvFile(path.join(dshHome(env), ".env")), ...env };
+  const home = dshHome(env);
+  return {
+    ...readEnvFile(path.join(home, ".env")),
+    ...readCredentialsFile(path.join(home, ".credentials.yaml")),
+    ...env,
+  };
 }
 
-/** 读取 DSH 配置里第一个可用的 OpenAI 兼容 provider（本地网关） */
-export function readDshProvider(env = process.env) {
-  // DSH 的密钥通常只写在 ~/.dsh/.env 里，不一定会进到当前进程环境
-  const effective = resolveEnv(env);
-  const file = path.join(dshHome(effective), "settings.yaml");
-  if (!fs.existsSync(file)) return null;
+/** 找到 DSH 当前 profile 的 cordis.patch.yml */
+function findCordisPatch(home, env) {
+  const candidates = [];
+  if (env.DSH_PROFILE_DIR) candidates.push(path.join(env.DSH_PROFILE_DIR, "cordis.patch.yml"));
+  if (env.DSH_PROFILE) {
+    candidates.push(path.join(home, "profiles", env.DSH_PROFILE, "cordis.patch.yml"));
+  }
+  candidates.push(path.join(home, "profiles", "desktop", "cordis.patch.yml"));
+  for (const file of candidates) {
+    if (fs.existsSync(file)) return file;
+  }
+
+  try {
+    for (const name of fs.readdirSync(path.join(home, "profiles"))) {
+      const file = path.join(home, "profiles", name, "cordis.patch.yml");
+      if (fs.existsSync(file)) return file;
+    }
+  } catch {
+    // 没有 profiles 目录
+  }
+  return "";
+}
+
+/**
+ * 从新版 DSH profile 配置读取 provider。
+ * 优先使用 agent-default-model 指定的 provider 与模型，其次回退到第一个可用的
+ * OpenAI 兼容 provider（openai-completions / openai-responses）。
+ */
+function readProfileProvider(effective) {
+  const home = dshHome(effective);
+  const file = findCordisPatch(home, effective);
+  if (!file) return null;
 
   let doc;
   try {
@@ -97,12 +145,25 @@ export function readDshProvider(env = process.env) {
   } catch {
     return null;
   }
+  if (!Array.isArray(doc)) return null;
 
-  const providers = doc?.["llm-pi-ai"]?.providers;
+  const pi = doc.find((entry) => entry?.id === "llm-pi-ai");
+  const providers = pi?.config?.providers;
   if (!providers || typeof providers !== "object") return null;
 
-  for (const [name, provider] of Object.entries(providers)) {
-    if (provider?.api !== "openai-completions" || !provider.baseURL) continue;
+  const defEntry = doc.find((entry) => entry?.id === "agent-default-model");
+  const preferredName = typeof defEntry?.config?.provider === "string" ? defEntry.config.provider : "";
+  const preferredModel = typeof defEntry?.config?.model === "string" ? defEntry.config.model : "";
+
+  const order = Object.keys(providers);
+  if (preferredName && providers[preferredName]) {
+    order.sort((a, b) => (a === preferredName ? -1 : b === preferredName ? 1 : 0));
+  }
+
+  for (const name of order) {
+    const provider = providers[name];
+    if (!provider?.baseURL) continue;
+    if (provider.api !== "openai-completions" && provider.api !== "openai-responses") continue;
     const apiKey = provider.apiKeyEnv ? effective[provider.apiKeyEnv] : "";
     if (!apiKey) continue;
     return {
@@ -110,10 +171,45 @@ export function readDshProvider(env = process.env) {
       baseUrl: String(provider.baseURL).replace(/\/+$/, ""),
       apiKey,
       models: Array.isArray(provider.models) ? provider.models.map((m) => m?.id).filter(Boolean) : [],
+      defaultModel: name === preferredName ? preferredModel : "",
     };
   }
 
   return null;
+}
+
+/** 读取 DSH 配置里可用的 OpenAI 兼容 provider */
+export function readDshProvider(env = process.env) {
+  // 密钥可能只写在 ~/.dsh/.credentials.yaml 或 .env 里，不一定会进到当前进程环境
+  const effective = resolveEnv(env);
+  const legacyFile = path.join(dshHome(effective), "settings.yaml");
+
+  if (fs.existsSync(legacyFile)) {
+    let doc;
+    try {
+      doc = parseYaml(fs.readFileSync(legacyFile, "utf8"));
+    } catch {
+      doc = null;
+    }
+
+    const providers = doc?.["llm-pi-ai"]?.providers;
+    if (providers && typeof providers === "object") {
+      for (const [name, provider] of Object.entries(providers)) {
+        if (provider?.api !== "openai-completions" || !provider.baseURL) continue;
+        const apiKey = provider.apiKeyEnv ? effective[provider.apiKeyEnv] : "";
+        if (!apiKey) continue;
+        return {
+          name,
+          baseUrl: String(provider.baseURL).replace(/\/+$/, ""),
+          apiKey,
+          models: Array.isArray(provider.models) ? provider.models.map((m) => m?.id).filter(Boolean) : [],
+          defaultModel: "",
+        };
+      }
+    }
+  }
+
+  return readProfileProvider(effective);
 }
 
 export function resolveLlmConfig(env = process.env, { model: modelArg = "" } = {}) {
@@ -132,17 +228,22 @@ export function resolveLlmConfig(env = process.env, { model: modelArg = "" } = {
 
   const dsh = readDshProvider(env);
   if (dsh) {
-    // DSH 界面里选中的模型不落盘，这里退回 provider 模型列表的第一个；
-    // 想换模型再传 --model，或在 DSH 的 settings.yaml 里把目标模型挪到最前面。
-    const chosen = model || dsh.models[0];
+    // 优先用 DSH 当前 profile 里 agent-default-model 指定的模型，
+    // 没有配置时退回 provider 模型列表的第一个；--model / LLM_MODEL 仍可覆盖。
+    const chosen = model || dsh.defaultModel || dsh.models[0];
     if (!chosen) {
       throw new Error(`DSH provider ${dsh.name} 没有声明任何模型，请用 --model <id> 指定。`);
     }
+    const source = model
+      ? `DSH/${dsh.name}`
+      : dsh.defaultModel
+        ? `DSH/${dsh.name} 当前模型`
+        : `DSH/${dsh.name} 默认模型`;
     return {
       apiKey: dsh.apiKey,
       baseUrl: dsh.baseUrl,
       model: chosen,
-      source: model ? `DSH/${dsh.name}` : `DSH/${dsh.name} 默认模型`,
+      source,
     };
   }
 
