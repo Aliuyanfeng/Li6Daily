@@ -32,7 +32,7 @@ import {
   toMarkdown,
   localizeImages,
 } from "./convert.mjs";
-import { resolveLlmConfig, translateMarkdown, translateTitle } from "./translate.mjs";
+import { resolveLlmConfig, translateMarkdown, translateTitle, closeAcpClient } from "./translate.mjs";
 
 const ROOT = path.resolve(fileURLToPath(new URL("../..", import.meta.url)));
 const CATEGORY_DIR = path.join(ROOT, "src", "Anthropic");
@@ -340,8 +340,10 @@ async function main() {
 const isDirectRun = !!process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 
 if (isDirectRun) {
-  main().catch((error) => {
-    console.error(`\n同步失败：${error.message}`);
-    process.exit(1);
-  });
+  main()
+    .catch((error) => {
+      console.error(`\n同步失败：${error.message}`);
+      process.exitCode = 1;
+    })
+    .finally(() => closeAcpClient());
 }
