@@ -404,6 +404,6 @@ Objective / Work State / Next Move 这种段名让"增量更新摘要"变成可�
 > - 沙箱路线的反面：[拆解 Codex CLI：一个把沙箱当默认姿态的 Rust Harness](./拆解CodexCLI架构.md)
 > - 被它 fork 的底座之争：[拆解 Pi：一个只做四层楼的 Coding Agent 底座](./拆解PiAgent架构.md)
 > - 同系列：[ZCode](./拆解ZCode架构实现.md) / [DeepSeek Harness](./拆解DeepSeekHarness架构.md) / [MiniMax Code](./拆解MiniMaxCode架构.md)
-> - 横评与理论：[Harness Engineering：十一系统源码研究（译文）](./HarnessEngineering论文翻译.md)
+> - 横评与理论：[Harness Engineering：十一系统源码研究（译文）](../18.论文精读/02.HarnessEngineering论文翻译.md)
 >
 > **来源说明**：包结构、`Session`/`Message`/`Part` 模型、`SessionRunner` 排空循环、`projector.ts` 投影、`openapi.json` 契约、`workerd.ts` 兼容层，取自 `packages/core`、`packages/server`、`packages/protocol`、`packages/schema` 的源码导览；`maxSteps` 默认无穷、`doom_loop` 权限询问、九段替换级联、命令元数表、五层规则叠加、九套提示与六种缓存方言、影子 git 检查点、子会话隔离方向、`chars/4` 估算，交叉验证自 arXiv 2609.00006 与公开源码说明。基准版本 v1.17.18，实现随版本演进。
