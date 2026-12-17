@@ -2,6 +2,9 @@
 date: 2025-12-13 20:10:00
 title: 微调一个 0.6B 模型：从零到部署（系列导读）
 permalink: /pages/finetune
+article: false
+sidebar: false
+inCatalogue: false
 categories:
   - AI
   - 模型微调
