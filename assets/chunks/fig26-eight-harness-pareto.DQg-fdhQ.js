@@ -1,0 +1,1 @@
+const s="/Li6Daily/assets/fig1-three-layer-efficiency.DFxxmh_B.png",i="/Li6Daily/assets/fig12-coordinator-task-sessions.r_4T4eVM.png",a="/Li6Daily/assets/fig26-eight-harness-pareto.BjiEEV6F.png";export{s as _,a,i as b};
