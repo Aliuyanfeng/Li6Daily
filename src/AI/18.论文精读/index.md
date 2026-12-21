@@ -9,7 +9,7 @@ categories:
 
 # 经典论文精读
 
-> 这个系列只做一件事：把 AI 领域绕不开的奠基论文，按原文章节顺序**完整**译成中文——不删节、不改写、不夹带演绎，公式、表格、图注、参考文献一个不少。
+> 这个系列的主体只做一件事：把 AI 领域绕不开的论文，按原文章节顺序**完整**译成中文——不删节、不改写、不夹带演绎，公式、表格、图注一个不少。译文本身保持纯净；个别论文另配一篇明确标注为"解读"的博客，单独成篇，不与译文混写。
 
 ## 为什么要单独开一个系列
 
@@ -21,10 +21,11 @@ categories:
 
 | 这个系列做什么 | 这个系列不做什么 |
 | --- | --- |
-| 原文逐节全译，编号与原文一一对应 | 不写读书笔记、不写"我的理解" |
+| 原文逐节全译，编号与原文一一对应 | 译文里不写读书笔记、不夹带"我的理解" |
 | 表格数据、公式、图注原样保留 | 不替换原文的符号与记号 |
 | 术语统一，关键术语给中英对照 | 不改写作者的表述风格 |
 | 附上术语表与读法建议 | 不重排章节顺序 |
+| 部分论文另配独立解读 | 解读不混进译文 |
 
 ## 怎么读一篇论文译文
 
@@ -72,13 +73,24 @@ categories:
 | state of the art | 当前最优 / 最优水平 | 缩写 SOTA |
 | ensemble | 集成模型 | |
 | warmup | 预热 | 训练初期学习率线性上升的阶段 |
+| agent harness | 智能体 harness | 包裹模型、驱动智能体循环的运行时；论文中一律保留 harness |
+| token efficiency | Token 效率 | 本文指单位加权 token 换来的被验收工作，不是"压缩 token 的技巧" |
+| attention efficiency | 注意力效率 | 指人的注意力，不是模型的 attention 机制 |
+| leverage efficiency | 杠杆效率 | 可复用能力（技能、插件、Mini App）的投入产出 |
+| non-inferiority margin | 非劣效 margin | 质量分数允许下降的上限 `ε`，本文默认 0.05 |
+| prefix cache | 前缀缓存 | 只匹配到第一个不同字节的服务端缓存 |
+| compaction | 压缩 | 把长对话历史摘要掉、给上下文腾地方 |
+| tool search | 工具搜索 | 按需发现被推迟的工具 schema |
+| programmatic tool calling (PTC) | 程序化工具调用 | 模型写代码程序批量调用工具，缩写 PTC |
+| Mini App | Mini App | 同时面向人的界面与面向智能体的工具包，不译 |
 
 ## 已收录
 
-| 序号 | 论文 | 年份 | 一句话价值 | 译文 |
-| --- | --- | --- | --- | --- |
-| 01 | *Attention Is All You Need* | 2017 | 用自注意力彻底换掉循环与卷积，定义了此后所有大模型的骨架 | [全文翻译](./01.AttentionIsAllYouNeed全文翻译.md) |
-| 02 | *Harness Engineering: Anatomy, Architecture, and Evolution of Coding Agents* | 2026 | 解剖 11 个生产级编码 harness 的源码，归纳 13 条横切观察与 29 个设计模式 | [全文翻译](./02.HarnessEngineering论文翻译.md) |
+| 序号 | 论文 | 年份 | 一句话价值 | 译文 | 解读 |
+| --- | --- | --- | --- | --- | --- |
+| 01 | *Attention Is All You Need* | 2017 | 用自注意力彻底换掉循环与卷积，定义了此后所有大模型的骨架 | [全文翻译](./01.AttentionIsAllYouNeed全文翻译.md) | — |
+| 02 | *Harness Engineering: Anatomy, Architecture, and Evolution of Coding Agents* | 2026 | 解剖 11 个生产级编码 harness 的源码，归纳 13 条横切观察与 29 个设计模式 | [全文翻译](./02.HarnessEngineering论文翻译.md) | — |
+| 03 | *MiniMax Code: Harness Engineering for Agent Efficiency* | 2026 | 同一个 M4 检查点在八个 harness 上分数只差 1.31 分、token 却差 2.8 倍；提出 Token / 注意力 / 杠杆三层效率模型，给出五个可借鉴的上下文瘦身机制 | [全文翻译](./03.MiniMaxCode-Harness工程效率论文翻译.md) | [读后解读](./04.MiniMaxCode-Harness工程效率论文解读.md) |
 
 ## 和其他系列的关系
 
