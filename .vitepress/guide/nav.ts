@@ -1,14 +1,10 @@
 export default [
   // { text: "Home", link: "/" },
   { text: "AI", link: "/AI/index.md", activeMatch: "/AI/" },
-  { text: "Anthropic", link: "/Anthropic/index.md", activeMatch: "/Anthropic/" },
-  { text: "Linux", link: "/Linux/基础知识.md", activeMatch: "/Linux/" },
-  { text: "Golang", link: "/Golang/01.基础环境.md", activeMatch: "/Golang/" },
-  { text: "Python", link: "/Python/psycopg2.md", activeMatch: "/Python/" },
-  { text: "Protocol", link: "/Protocol/index.md", activeMatch: "/Protocol/" },
-  { text: "OCR", link: "/OCR/认识OCR.md", activeMatch: "/OCR/" },
-  { text: "PenTest", link: "/PenTest/01.了解PT.md", activeMatch: "/PenTest/" },
-  { text: "Other", link: "/Other/Supervisor.md", activeMatch: "/Other/" },
+  { text: "基础设施", link: "/基础设施/index.md", activeMatch: "/基础设施/" },
+  { text: "编程语言", link: "/编程语言/index.md", activeMatch: "/编程语言/" },
+  { text: "安全", link: "/安全/index.md", activeMatch: "/安全/" },
+  { text: "文件格式", link: "/文件格式/index.md", activeMatch: "/文件格式/" },
   { text: "Travel", items: [{ text: "大兴安岭小环线", link: "/20261001.html", target: "_blank" }] },
   {
     text: "More",

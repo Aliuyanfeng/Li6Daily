@@ -4,7 +4,7 @@ title: AI
 catalogue: true
 layout: page
 path: AI
-desc: AI相关基础及其核心概念
+desc: AI 基础、推理部署、RAG、Agent、LLM 机制、模型微调、论文精读与工程博客译文
 pageTitle: 目录
 sidebar: false
 article: false
