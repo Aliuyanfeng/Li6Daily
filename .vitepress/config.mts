@@ -28,7 +28,10 @@ export default withMermaid(
     //   1. 主题实际使用 Inter，Roboto 从未被 CSS 引用，而 Google Fonts 在国内基本不可达，
     //      留着只会让首屏卡到请求超时；
     //   2. anime.js 与点击烟花脚本已无任何代码引用，且烟花脚本的源站已 404。
-    ["link", { rel: "icon", href: `${base}favicon.png` }],
+    // 多尺寸 ICO 兜底（16–256），PNG 给现代浏览器与 apple-touch-icon
+    ["link", { rel: "icon", href: `${base}favicon.ico`, sizes: "any" }],
+    ["link", { rel: "icon", type: "image/png", href: `${base}favicon.png`, sizes: "256x256" }],
+    ["link", { rel: "apple-touch-icon", href: `${base}favicon.png` }],
   ],
   base,
   srcDir: "./src",
