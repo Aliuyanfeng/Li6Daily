@@ -2,8 +2,8 @@
 /**
  * 同步 Anthropic 工程博客（https://www.anthropic.com/engineering）：
  *   1. 抓取列表页，取出 category 为 Engineering 的文章
- *   2. 对比 src/Anthropic/ 下已有文章（按 frontmatter 的 sourceSlug）
- *   3. 对新文章：抓正文 → 转 Markdown → 下载图片 → 翻译 → 写入 src/Anthropic/
+ *   2. 对比 src/AI/08.Anthropic工程博客/ 下已有文章（按 frontmatter 的 sourceSlug）
+ *   3. 对新文章：抓正文 → 转 Markdown → 下载图片 → 翻译 → 写入 src/AI/08.Anthropic工程博客/
  *
  * 用法：
  *   node scripts/anthropic/sync.mjs                # 最多同步 3 篇新文章
@@ -35,7 +35,7 @@ import {
 import { resolveLlmConfig, translateMarkdown, translateTitle, closeAcpClient } from "./translate.mjs";
 
 const ROOT = path.resolve(fileURLToPath(new URL("../..", import.meta.url)));
-const CATEGORY_DIR = path.join(ROOT, "src", "Anthropic");
+const CATEGORY_DIR = path.join(ROOT, "src", "AI", "08.Anthropic工程博客");
 const IMAGES_DIR = path.join(CATEGORY_DIR, "images");
 const SKIP_LIST_FILE = path.join(ROOT, "scripts", "anthropic", "skip-slugs.json");
 const INDEX_URL = "https://www.anthropic.com/engineering";
@@ -183,10 +183,14 @@ function buildDocument({ titleZh, titleEn, date, slug, body }) {
 title: ${yamlString(titleZh)}
 date: ${date}
 categories:
-  - Anthropic
+  - AI
+  - Anthropic工程博客
 source: ${source}
 sourceTitle: ${yamlString(titleEn)}
 sourceSlug: ${slug}
+tags:
+  - Anthropic
+  - 译文
 ---
 
 > 本文译自 Anthropic 工程博客《${titleEn}》：${source}
@@ -232,7 +236,7 @@ async function syncOne(post, { config, dryRun }) {
     "utf8",
   );
 
-  log(`  已写入 src/Anthropic/${fileName}`);
+  log(`  已写入 ${path.relative(ROOT, filePath).replace(/\\/g, "/")}`);
   return { status: "written", file: fileName };
 }
 
