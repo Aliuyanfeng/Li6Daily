@@ -1,6 +1,8 @@
 export default [
   // { text: "Home", link: "/" },
   { text: "AI", link: "/AI/index.md", activeMatch: "/AI/" },
+  { text: "论文精读", link: "/论文精读/index.md", activeMatch: "/论文精读/" },
+  { text: "Anthropic", link: "/Anthropic/index.md", activeMatch: "/Anthropic/" },
   { text: "基础设施", link: "/基础设施/index.md", activeMatch: "/基础设施/" },
   { text: "编程语言", link: "/编程语言/index.md", activeMatch: "/编程语言/" },
   { text: "安全", link: "/安全/index.md", activeMatch: "/安全/" },
