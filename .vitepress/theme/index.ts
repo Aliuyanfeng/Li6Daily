@@ -1,6 +1,7 @@
 import Teek, { useCopyBanner } from "vitepress-theme-teek";
 import ContributeChart from "./components/ContributeChart.vue";
 import PostStyleList from "./components/PostStyleList.vue";
+import OriginalPublished from "./components/OriginalPublished.vue";
 import { h } from "vue";
 import "vitepress-theme-teek/index.css"; // 引入主题样式
 import "vitepress-theme-teek/theme-chalk/tk-code-block-mobile.css"; // 引入移动端代码块样式
@@ -37,6 +38,11 @@ export default {
        * @returns {VNode} 返回 PostStyleList 组件的虚拟节点
        */
       "teek-home-post": (slotProps: Record<string, unknown>) => h(PostStyleList, slotProps),
+
+      /**
+       * 在文章信息区下方展示原文发布日期（仅 Anthropic 译文文章有 published 字段）
+       */
+      "doc-before": () => h(OriginalPublished),
     }),
   setup: () => {
     /**

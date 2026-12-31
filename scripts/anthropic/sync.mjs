@@ -177,19 +177,64 @@ function yamlString(value) {
   return JSON.stringify(String(value).replace(/\s+/g, " ").trim());
 }
 
-function buildDocument({ titleZh, titleEn, date, slug, body }) {
+/**
+ * 从文章页 HTML 提取原文发布日期：
+ *   1. <meta property="article:published_time" content="YYYY-MM-DD...">
+ *   2. JSON-LD 里的 "datePublished"
+ * 取不到返回空串，由调用方退回列表页的 publishedOn。
+ */
+function extractPublished(html) {
+  const meta =
+    html.match(/<meta[^>]+property=["']article:published_time["'][^>]+content=["']([^"']+)["']/) ||
+    html.match(/<meta[^>]+content=["']([^"']+)["'][^>]+property=["']article:published_time["']/);
+  if (meta) return meta[1].trim().slice(0, 10);
+  const jsonLd = html.match(/"datePublished"\s*:\s*"([^"]+)"/);
+  return jsonLd ? jsonLd[1].trim().slice(0, 10) : "";
+}
+
+/**
+ * 抓取文章页 Topics 区块里的全部主题，返回英文标签数组（保持原顺序、去重）。
+ * 页面上 Topics 是 <dt>Topics</dt> 后跟 <dd> 里的 <a href="/search?topic=...">标签</a>，
+ * 有的标签折叠在 <li class="ZRjNxq_HiddenTopic"> 中，这里一并取出。
+ */
+function extractTopics(html) {
+  const dtIdx = html.search(/>Topics<\/dt>/);
+  if (dtIdx < 0) return [];
+  const ddStart = html.indexOf("<dd", dtIdx);
+  if (ddStart < 0) return [];
+  const ddEnd = html.indexOf("</dd>", ddStart);
+  const block = html.slice(ddStart, ddEnd > 0 ? ddEnd : ddStart + 4000);
+  const re = /<a[^>]*href="\/search\?topic=([^"&]+)"[^>]*>([^<]+)<\/a>/g;
+  const topics = [];
+  let m;
+  while ((m = re.exec(block))) {
+    const label = m[2]
+      .trim()
+      .replace(/&amp;/g, "&")
+      .replace(/&#39;/g, "'")
+      .replace(/&quot;/g, '"')
+      .replace(/&lt;/g, "<")
+      .replace(/&gt;/g, ">");
+    if (label && !topics.includes(label)) topics.push(label);
+  }
+  return topics;
+}
+
+function buildDocument({ titleZh, titleEn, date, published, topics, slug, body }) {
   const source = `${INDEX_URL}/${slug}`;
+  // tags：Anthropic + 原文 + 官方 Topics 英文标签（原文页面上 Topics 区列出的主题）
+  const tagLines = ["Anthropic", "原文", ...topics].map((tag) => `  - ${tag}`).join("\n");
   return `---
 title: ${yamlString(titleZh)}
 date: ${date}
+published: ${published || date}
 categories:
   - Anthropic
 source: ${source}
 sourceTitle: ${yamlString(titleEn)}
 sourceSlug: ${slug}
 tags:
-  - Anthropic
-  - 译文
+${tagLines}
 ---
 
 > 本文译自 Anthropic 工程博客《${titleEn}》：${source}
@@ -225,13 +270,18 @@ async function syncOne(post, { config, dryRun }) {
   const titleZh = await translateTitle(titleEn, config);
   log(`  标题：${titleZh}`);
 
+  // 原始发布日期优先取文章页 meta / JSON-LD，取不到再退回列表页的 publishedOn
+  const published = extractPublished(html) || post.date;
+  const topics = extractTopics(html);
+  log(`  原文发布：${published}  主题：${topics.join(", ") || "（无）"}`);
+
   const body = await translateMarkdown(markdown, { config, title: titleEn, log });
 
   const fileName = `${await nextIndex()}.${post.slug}.md`;
   const filePath = path.join(CATEGORY_DIR, fileName);
   await fs.writeFile(
     filePath,
-    buildDocument({ titleZh, titleEn, date: post.date, slug: post.slug, body }),
+    buildDocument({ titleZh, titleEn, date: post.date, published, topics, slug: post.slug, body }),
     "utf8",
   );
 
